@@ -20,8 +20,9 @@
 #mapTools{position:fixed;right:10px;top:calc(118px + env(safe-area-inset-top));z-index:11;display:flex;flex-direction:column;gap:7px}
 #mapTools button{width:44px;height:44px;border-radius:13px;color:#fff;font-size:19px}
 #mapTools button.on{background:#1d6fe0}
-#legend{position:fixed;right:10px;top:calc(222px + env(safe-area-inset-top));z-index:11;border-radius:14px;padding:9px 11px;font-size:11.5px;line-height:1.65;display:none;max-width:196px}
+#legend{position:fixed;right:10px;top:calc(222px + env(safe-area-inset-top));z-index:11;border-radius:14px;padding:9px 11px;font-size:11.5px;line-height:1.65;display:none;width:248px}
 #legend.open{display:block}
+#legend .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 #legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-2px;border:1px solid rgba(255,255,255,.5)}
 .surfDot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(255,255,255,.6)}
 .mapchip small{display:block;font-size:10px;font-weight:600;opacity:.8;text-align:center}
@@ -250,7 +251,7 @@ function updateBuildingVisibility(){if(!BLD)return;
  const pts=holePts(),dummy=new THREE.Object3D();
  BLD.items.forEach((it,i)=>{let d=1e9;
   for(let j=1;j<pts.length;j++)d=Math.min(d,distSegM(it,pts[j-1],pts[j]));
-  const hide=d<150; // fade out clutter near the hole being planned
+  const hide=d<300; // imagery houses read better than blocks near the hole // fade out clutter near the hole being planned
   dummy.position.set(it.x,it.y+it.h/2,it.z);
   dummy.scale.set(hide?0.001:it.w,hide?0.001:it.h,hide?0.001:it.d);
   dummy.rotation.set(0,it.ang,0);dummy.updateMatrix();BLD.mesh.setMatrixAt(i,dummy.matrix);
@@ -260,10 +261,10 @@ function updateBuildingVisibility(){if(!BLD)return;
  BLD.mesh.instanceMatrix.needsUpdate=true;BLD.roof.instanceMatrix.needsUpdate=true}
 function renderLegend(){const el=$('legend');el.classList.toggle('open',S.legendOn);
  $('legendBtn').classList.toggle('on',S.legendOn);$('surfBtn').classList.toggle('on',S.surfacesOn);
- el.innerHTML='<b>Surfaces</b><br>'+['f','r','g','t','b','w'].map(k=>
-  `<i style="background:${SURF_STYLE[k].dot}"></i>${SURF_STYLE[k].name}`).join('<br>')+
-  `<br><i style="background:${SURF_STYLE.path.dot}"></i>Cart path<br><i style="background:${SURF_STYLE.desert.dot}"></i>Desert / waste`+
-  '<br><span style="opacity:.75">Red/yellow dashed = OB / hazard line<br>McDowell rough fringe approximated</span>'}
+ el.innerHTML='<b>Surfaces</b><div class="cols">'+['f','r','g','t','b','w'].map(k=>
+  `<span><i style="background:${SURF_STYLE[k].dot}"></i>${SURF_STYLE[k].name}</span>`).join('')+
+  `<span><i style="background:${SURF_STYLE.path.dot}"></i>Cart path</span><span><i style="background:${SURF_STYLE.desert.dot}"></i>Desert</span></div>`+
+  '<span style="opacity:.75">Dashed = OB/hazard · McDowell rough approx</span>'}
 
 // ---- three setup
 function initThree(){scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc7e8);scene.fog=new THREE.Fog(0xcfe0ea,1400,4200);

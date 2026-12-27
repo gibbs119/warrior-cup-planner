@@ -35,7 +35,7 @@ marker with distance / to-green / elevation / plays-like readout.
   from dark-green aerial pixels outside OSM turf; buildings + cart paths from
   OpenStreetMap footprints/lines; rocks scattered on steep DEM slopes.
   Instanced meshes with shadows; toggle in Plan drawer. Buildings are
-footprint-capped/muted and hidden within ~88m of the current hole;
+footprint-capped/muted and hidden within ~300m of the current hole;
 trees are low wide multi-blob canopies.
   Reproduce with tools/build_objects.py (needs work/*-osm.json Overpass pulls).
 - Surfaces: assets/surfaces.json from same OSM pulls via
