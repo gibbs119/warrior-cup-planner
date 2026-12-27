@@ -96,7 +96,7 @@ const YD=0.9144, EXAGG=1.4;
 function hole(){return COURSES[S.course].holes[S.hole-1]}
 function bag(){return S.shared.bags[S.player]||(S.player==='gibbs'?GIBBS:EST)}
 function tempAt(){const h=8.5+(S.hole-1)*0.23;let t=48;for(const [hh,tt] of TEMPS)if(h>=hh)t=tt;return t}
-function playsLike(c){return Math.round(c*(1+(70-tempAt())*0.0015))}
+function playsLike(c){return Math.round(c*(1-(70-tempAt())*0.0015))} // cold morning = shorter carry
 function distYd(a,b){return Math.hypot(a.x-b.x,a.z-b.z)/YD}
 function elevDeltaFt(a,b){return elevFt(b.x,b.z)-elevFt(a.x,a.z)}
 function playsLikeYd(yd,deltaFt){return Math.round(yd+deltaFt/3)}
@@ -132,10 +132,12 @@ function heightAt(x,z){if(!DEM)return 0;const b=GEO[S.course].bbox,clon=(b[0]+b[
 function elevFt(x,z){return Math.round((heightAt(x,z)/EXAGG+DEM.min)*3.28084)}
 function holePts(){return GEO[S.course].holes[String(S.hole)].map(p=>{const v=proj(p[0],p[1]);v.y=heightAt(v.x,v.z);return v})}
 function pathLen(pts){let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z);return L}
-function pointAlong(pts,distM){let acc=0;for(let i=1;i<pts.length;i++){const seg=Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z);
+function pointAlong(pts,distM){if(distM<0){const dir=pts[1].clone().sub(pts[0]).setY(0).normalize();
+  const pos=pts[0].clone().add(dir.clone().multiplyScalar(distM));pos.y=heightAt(pos.x,pos.z);return{pos,dir}}
+ let acc=0;for(let i=1;i<pts.length;i++){const seg=Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z);
  if(acc+seg>=distM){const t=(distM-acc)/seg;return{pos:pts[i-1].clone().lerp(pts[i],t),dir:pts[i].clone().sub(pts[i-1]).setY(0).normalize()}}acc+=seg}
  return{pos:pts[pts.length-1].clone(),dir:pts[pts.length-1].clone().sub(pts[pts.length-2]).setY(0).normalize()}}
-function teeOffsetM(){const pts=holePts();return Math.max(0,pathLen(pts)-hole()[2]*YD)}
+function teeOffsetM(){const pts=holePts();return pathLen(pts)-hole()[2]*YD} // negative: extrapolate tee behind OSM line start
 function effPoint(distM){return pointAlong(holePts(),teeOffsetM()+distM)}
 function greenPoly(){const pts=holePts(),end=pts[pts.length-1];let best=null,bd=1e9;
  for(const f of GEO[S.course].feats){if(f[0]!=='g')continue;const pp=f[1].map(p=>proj(p[0],p[1]));
@@ -237,9 +239,9 @@ function buildObjects(course){if(objectsGroup){scene.remove(objectsGroup);
  trees.forEach((v,i)=>{const p=proj(v[0],v[1]),y=heightAt(p.x,p.z),th=v[2]*.45;
   dummy.position.set(p.x,y+th/2,p.z);dummy.scale.set(1,th,1);dummy.rotation.set(0,i*2.39,0);dummy.updateMatrix();
   trunk.setMatrixAt(i,dummy.matrix);
-  dummy.position.set(p.x,y+th+v[3]*.72,p.z);dummy.scale.set(v[3],v[3]*.82,v[3]);dummy.updateMatrix();
+  dummy.position.set(p.x,y+th+v[3]*.58,p.z);dummy.scale.set(v[3]*.82,v[3]*.66,v[3]*.82);dummy.updateMatrix();
   canopy.setMatrixAt(i,dummy.matrix);
-  canopy.setColorAt(i,col.setHSL(.29+((i*37)%10)/220,.52,.24+((i*53)%10)/90))});
+  canopy.setColorAt(i,col.setHSL(.29+((i*37)%10)/220,.46,.15+((i*53)%10)/130))});
  const shrub=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),
   new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),Math.max(1,shrubs.length));
  shrubs.forEach((v,i)=>{const p=proj(v[0],v[1]),y=heightAt(p.x,p.z);
@@ -262,7 +264,7 @@ function buildObjects(course){if(objectsGroup){scene.remove(objectsGroup);
   dummy.position.set(p.x,y+v[5]/2,p.z);dummy.scale.set(v[2],v[5],v[3]);
   dummy.rotation.set(0,-v[4]*Math.PI/180,0);dummy.updateMatrix();bld.setMatrixAt(i,dummy.matrix);
   bld.setColorAt(i,col.setHSL(.08,.32,.72+((i*31)%10)/60));
-  dummy.position.y=y+v[5]+1.1;dummy.scale.set(v[2]*1.02,2.2,v[3]*1.02);dummy.rotation.y+=Math.PI/4;
+  dummy.position.y=y+v[5]+1.1;dummy.scale.set(v[2]*.7,2.2,v[3]*.7);dummy.rotation.y+=Math.PI/4;
   dummy.updateMatrix();roof.setMatrixAt(i,dummy.matrix);
   roof.setColorAt(i,col.setHSL(.05+((i*17)%6)/100,.42,.34+((i*23)%10)/70))});
  [bld,roof].forEach(m=>{m.castShadow=true;m.receiveShadow=true;m.instanceMatrix.needsUpdate=true;
@@ -337,7 +339,7 @@ function drawOverlay(){clearOverlay();chipData=[];
   tring.rotation.x=-Math.PI/2;tring.position.set(tp.x,tp.y+1.6,tp.z);overlay.add(tring);
   const tpin=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,15),new THREE.MeshBasicMaterial({color:0xffffff}));
   tpin.position.set(tp.x,tp.y+7.5,tp.z);overlay.add(tpin);
-  chipData.push({pos:tp.clone().add(new THREE.Vector3(0,17,0)),
+  chipData.push({pos:tp.clone().add(new THREE.Vector3(0,27,0)),
    html:`${S.tap.distYd}Y<small>TAP · ${S.tap.toGreenYd}Y TO GREEN · ${S.tap.elevDeltaFt>=0?'+':''}${S.tap.elevDeltaFt}FT</small>`,cls:''})}
  S._cur={start,land,calc,arcPts};
  updateFCB();renderChipsDOM();
