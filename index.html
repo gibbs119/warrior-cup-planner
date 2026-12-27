@@ -20,7 +20,7 @@
 #mapTools{position:fixed;right:10px;top:calc(118px + env(safe-area-inset-top));z-index:11;display:flex;flex-direction:column;gap:7px}
 #mapTools button{width:44px;height:44px;border-radius:13px;color:#fff;font-size:19px}
 #mapTools button.on{background:#1d6fe0}
-#legend{position:fixed;right:10px;top:calc(222px + env(safe-area-inset-top));z-index:11;border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.85;display:none}
+#legend{position:fixed;right:10px;top:calc(222px + env(safe-area-inset-top));z-index:11;border-radius:14px;padding:9px 11px;font-size:11.5px;line-height:1.65;display:none;max-width:196px}
 #legend.open{display:block}
 #legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-2px;border:1px solid rgba(255,255,255,.5)}
 .surfDot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(255,255,255,.6)}
@@ -169,7 +169,7 @@ const SURF_STYLE={
  t:{name:'Tee box',fill:'rgba(62,148,64,0.55)',line:'rgba(210,245,200,0.8)',dot:'#3e9440'},
  r:{name:'Rough',fill:'rgba(26,90,36,0.56)',line:'rgba(120,190,110,0.35)',dot:'#1a5a24'},
  b:{name:'Bunker',fill:'rgba(240,222,172,0.90)',line:'rgba(255,248,225,0.95)',dot:'#f0deac'},
- w:{name:'Water',fill:'rgba(36,108,182,0.84)',line:'rgba(160,215,255,0.95)',dot:'#246cb6'},
+ w:{name:'Water',fill:'rgba(36,108,182,0.72)',line:'rgba(160,215,255,0.95)',dot:'#246cb6'},
  path:{name:'Cart path',dot:'#d8c9a8'},desert:{name:'Desert / waste',dot:'#c9a06b'}};
 let surfLocalCache={};
 function surfLocal(course){if(surfLocalCache[course])return surfLocalCache[course];
@@ -190,6 +190,8 @@ function surfaceAt(pos){if(!SURF)return{name:'Desert / waste',dot:SURF_STYLE.des
   for(const f of feats){if(f.k!==k)continue;
    // bbox reject
    if(inPoly(pos,f.pts))return{name:SURF_STYLE[k].name,dot:SURF_STYLE[k].dot,k}}}
+ // near a tee polygon (extrapolated card tee can sit just behind OSM tee)
+ for(const f of feats)if(f.k==='t'&&distPolyEdge(pos,f.pts)<14)return{name:'Tee box',dot:SURF_STYLE.t.dot,k:'t'};
  // cart path (within ~2m of a path line)
  if(OBJECTS&&OBJECTS[S.course]){for(const path of OBJECTS[S.course].paths){
    let prev=null;for(const p of path){const v=proj(p[0],p[1]);
@@ -233,9 +235,9 @@ function buildSurfaceMesh(course,wM,hM){
   ctx.strokeStyle=SURF_STYLE.f.line;ctx.lineWidth=Math.max(1.2,0.7*s);
   for(const p of fairPaths)ctx.stroke(p)}
  // 5) tee, green (+fringe ring), bunker, water
- for(const k of['t','g','b','w']){
+ for(const k of['w','t','g','b']){ // water under green/bunker (island green)
   for(const f of feats){if(f.k!==k)continue;const p=pathOf(f.pts);
-   if(k==='g'){ctx.strokeStyle='rgba(140,220,120,0.55)';ctx.lineWidth=7*s;ctx.stroke(p)}
+   if(k==='g'){ctx.strokeStyle='rgba(140,220,120,0.35)';ctx.lineWidth=4*s;ctx.stroke(p)}
    ctx.fillStyle=SURF_STYLE[k].fill;ctx.fill(p);
    ctx.strokeStyle=SURF_STYLE[k].line;ctx.lineWidth=Math.max(1.4,0.85*s);ctx.stroke(p)}}
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
@@ -248,7 +250,7 @@ function updateBuildingVisibility(){if(!BLD)return;
  const pts=holePts(),dummy=new THREE.Object3D();
  BLD.items.forEach((it,i)=>{let d=1e9;
   for(let j=1;j<pts.length;j++)d=Math.min(d,distSegM(it,pts[j-1],pts[j]));
-  const hide=d<88; // fade out clutter near the hole being planned
+  const hide=d<150; // fade out clutter near the hole being planned
   dummy.position.set(it.x,it.y+it.h/2,it.z);
   dummy.scale.set(hide?0.001:it.w,hide?0.001:it.h,hide?0.001:it.d);
   dummy.rotation.set(0,it.ang,0);dummy.updateMatrix();BLD.mesh.setMatrixAt(i,dummy.matrix);
