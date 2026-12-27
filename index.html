@@ -157,7 +157,7 @@ function teeOffsetM(){// Audit Dec27 (54 holes): Grayhawk OSM lines start at bac
  // honest straight-line GPS and hole meta flags it.
  return Math.max(-15*YD,rawTeeOffsetM())}
 function effPoint(distM){const r=pointAlong(holePts(),teeOffsetM()+distM);
- if(distM===0&&SURF){ // snap tee onto nearest tee box if extrapolated tee missed it
+ if(distM===0&&SURF&&rawTeeOffsetM()<0){ // snap backward-extrapolated tee onto nearest tee box if it missed it (never snap a forward Palo Verde tee back to the back tee box — McDowell #17 regression)
   let best=null,bd=1e9;
   for(const f of surfLocal(S.course)){if(f.k!=='t')continue;
    for(let i=1;i<=f.pts.length;i++){const a=f.pts[i-1],b=f.pts[i%f.pts.length];
