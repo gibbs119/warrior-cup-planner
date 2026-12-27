@@ -15,10 +15,18 @@ shared team plans/notes (Vercel Blob via /api/shared). Tap the map for a
 marker with distance / to-green / elevation / plays-like readout.
 
 ## Data & attribution
-- Imagery: USGS Imagery basemap (NAIP-based, public domain), clipped per course,
-  color-enhanced (dehaze/contrast/sharpen + OSM-polygon-guided turf/water/sand
-  grade, original luminance texture preserved — no features added or moved).
-  Reproduce with tools/enhance_imagery.py.
+- Imagery: Esri World Imagery basemap (attribution: Esri, Maxar, Earthstar
+  Geographics and the GIS User Community), single-export clips per course
+  bbox (tools/fetch_imagery.py), color-enhanced (dehaze/contrast/sharpen +
+  OSM-polygon-guided turf/water/sand grade, original luminance texture
+  preserved — no features added or moved; tools/enhance_imagery.py).
+  - Alignment fix Dec 27, 2026: previous clips were stitched/vertically
+    stretched (seam at mid-height; halves offset ~90-120 px, ~45-65 m),
+    so overlay/hole lines/landing spots visibly missed the turf (Joe's
+    McDowell #1 screenshot). Replaced with single exports
+    (bboxSR=imageSR=4326, size proportional to bbox metres) so imagery,
+    DEM, OSM polygons and surface texture share one linear lon/lat grid.
+    Vegetation objects regenerated from the corrected imagery.
 - Elevation: USGS 3DEP **1 m lidar DEM** tiles AZ_MaricopaPinal_2020_B20
   (x41/x42, y372/y373; public domain, NAVD88 m), window-read from S3 and
   reprojected to ~1.0–1.3 m/px course clips in assets/*-dem.png.b64
