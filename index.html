@@ -171,7 +171,8 @@ function tapTerrain(e){if(!terrain)return;const r=renderer.domElement.getBoundin
  // aim offset from hole direction
  const pts=holePts(),used=S.shots.reduce((a,s)=>a+s.carry,0),dir=pointAlong(pts,used*YD).dir;
  const to=hit.point.clone().sub(cur).setY(0);const cross=dir.x*to.z-dir.z*to.x;
- S.aim=Math.max(-40,Math.min(40,Math.round((cross>0?-1:1)*Math.abs(Math.sin(Math.acos(Math.max(-1,Math.min(1,dir.dot(to.clone().normalize()))))))*distYd)- (bag()[S.club][3]||0))));
+ const lateral=(cross>0?-1:1)*to.length()*Math.sqrt(Math.max(0,1-Math.pow(Math.max(-1,Math.min(1,dir.dot(to.clone().normalize()))),2)))/YD;
+ S.aim=Math.max(-40,Math.min(40,Math.round(lateral-(bag()[S.club][3]||0))));
  render()}
 async function loadCourse(course){$('loading').style.display='grid';
  const info=GEO[course],b=info.bbox;
