@@ -5,7 +5,11 @@ McDowell Mountain (Fri) · Grayhawk Raptor (Sat) · Grayhawk Talon (Sun).
 
 Full-screen satellite hole view (Blue Tees-style layout): real aerial imagery
 draped over USGS 3DEP lidar DEM terrain in Three.js, big front/center/back
-yardage bar, hole strip, shot line with club chips, hazard outlines,
+yardage bar, hole strip, shot line with club chips, crisp surface overlay (fairway mowing stripes /
+rough / green+fringe / tee / bunker / water / cart paths, OSM polygons
+draped on terrain, legend + hazard/OB dashed lines, surface readout at
+tap & landing; McDowell rough fringe approximated from hole corridors
+where OSM is sparse — only 3 mapped bunkers there),
 shot types, hazard-aware auto-plan, player profiles/bags, match context,
 shared team plans/notes (Vercel Blob via /api/shared). Tap the map for a
 marker with distance / to-green / elevation / plays-like readout.
@@ -30,8 +34,12 @@ marker with distance / to-green / elevation / plays-like readout.
 - 3D objects (approximated dressing, not survey): trees/shrubs/cacti detected
   from dark-green aerial pixels outside OSM turf; buildings + cart paths from
   OpenStreetMap footprints/lines; rocks scattered on steep DEM slopes.
-  Instanced meshes with shadows; toggle in Plan drawer.
+  Instanced meshes with shadows; toggle in Plan drawer. Buildings are
+footprint-capped/muted and hidden within ~88m of the current hole;
+trees are low wide multi-blob canopies.
   Reproduce with tools/build_objects.py (needs work/*-osm.json Overpass pulls).
+- Surfaces: assets/surfaces.json from same OSM pulls via
+  tools/build_surfaces.py (fairway/rough/green/tee/bunker/water).
 - Hole/green/bunker geometry: © OpenStreetMap contributors (ODbL).
 - Yardages/ratings: secondary-source card tables Dec 27, 2026 — verify printed card/GHIN.
 - Temps: sample late-Feb Scottsdale normals for 8–9am tees, not a forecast.

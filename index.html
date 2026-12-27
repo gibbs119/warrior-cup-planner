@@ -15,7 +15,15 @@
 #holeChip{margin-left:auto;border-radius:16px;padding:8px 12px;text-align:right}
 #holeChip b{font-size:17px}#holeChip div{font-size:12px;opacity:.85}
 #chips{position:fixed;inset:0;pointer-events:none;z-index:5}
-.mapchip{position:absolute;transform:translate(-50%,-130%);background:rgba(10,16,12,.82);border:2px solid #fff;color:#fff;border-radius:9px;padding:3px 8px;font-weight:800;font-size:15px;white-space:nowrap}
+.mapchip{position:absolute;transform:translate(-50%,-175%);background:rgba(10,16,12,.82);border:2px solid #fff;color:#fff;border-radius:9px;padding:2px 7px;font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none}
+.mapchip.haz{font-size:11px;border-width:1px;transform:translate(-50%,-50%);opacity:.92}
+#mapTools{position:fixed;right:10px;top:calc(118px + env(safe-area-inset-top));z-index:11;display:flex;flex-direction:column;gap:7px}
+#mapTools button{width:44px;height:44px;border-radius:13px;color:#fff;font-size:19px}
+#mapTools button.on{background:#1d6fe0}
+#legend{position:fixed;right:10px;top:calc(222px + env(safe-area-inset-top));z-index:11;border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.85;display:none}
+#legend.open{display:block}
+#legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-2px;border:1px solid rgba(255,255,255,.5)}
+.surfDot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(255,255,255,.6)}
 .mapchip small{display:block;font-size:10px;font-weight:600;opacity:.8;text-align:center}
 .mapchip.club{border-color:#ffb14e}.mapchip.green{border-color:#39e6c3}
 #bottom{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:10}
@@ -28,8 +36,8 @@
 #strip .par{font-weight:800;font-size:13px;white-space:nowrap;padding:0 6px}
 #strip button{flex:0 0 auto;width:42px;height:42px;border-radius:12px;border:0;background:transparent;color:#fff;font-size:16px;font-weight:700}
 #strip button.on{background:#fff;color:#123}
-#planFab{position:fixed;right:14px;bottom:calc(168px + env(safe-area-inset-bottom));z-index:11;border:0;border-radius:999px;background:#ffb14e;color:#1a1206;font-weight:800;font-size:16px;padding:15px 20px;box-shadow:0 10px 26px rgba(0,0,0,.4)}
-#shotbar{position:fixed;left:10px;bottom:calc(168px + env(safe-area-inset-bottom));z-index:11;border-radius:16px;padding:9px 12px;font-size:14px;max-width:62vw}
+#planFab{position:fixed;right:12px;bottom:calc(164px + env(safe-area-inset-bottom));z-index:11;border:0;border-radius:999px;background:#ffb14e;color:#1a1206;font-weight:800;font-size:16px;padding:15px 20px;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+#shotbar{position:fixed;left:10px;bottom:calc(164px + env(safe-area-inset-bottom));z-index:11;border-radius:14px;padding:7px 10px;font-size:13px;max-width:58vw;line-height:1.35}
 #shotbar b{font-size:16px}
 #drawer{position:fixed;left:0;right:0;bottom:0;z-index:20;max-height:72dvh;overflow-y:auto;border-radius:24px 24px 0 0;background:rgba(13,22,17,.97);transform:translateY(105%);transition:transform .28s ease;padding:8px 16px calc(18px + env(safe-area-inset-bottom))}
 #drawer.open{transform:none}
@@ -60,6 +68,8 @@ button.ghost{background:#243d2a;color:#fff}
  <div class="seg glass" id="courses"></div>
  <div id="holeChip" class="glass"><b id="holeTitle">—</b><div id="holeMeta">—</div></div>
 </div>
+<div id="mapTools"><button id="surfBtn" class="glass on" title="Surface overlay">▦</button><button id="legendBtn" class="glass" title="Legend & hazard labels">ⓘ</button></div>
+<div id="legend" class="glass"></div>
 <div id="shotbar" class="glass"></div>
 <button id="planFab">⛳ Plan</button>
 <div id="bottom">
@@ -69,7 +79,7 @@ button.ghost{background:#243d2a;color:#fff}
 <div id="drawer"><div class="grab"></div>
  <div class="tabs" id="tabs"></div>
  <div id="tabBody"></div>
- <div class="small" style="margin-top:14px">Imagery: USDA NAIP via USGS (public domain), color-enhanced for turf contrast (geometry unchanged). Elevation: USGS 3DEP 1m lidar DEM (AZ Maricopa/Pinal 2020, public domain; ~1.0–1.3m/px clips), vertical ×1.4 display-only — elevation & plays-like use true feet. Trees/shrubs/cacti detected from aerial, buildings/paths © OSM, rocks slope-scattered: approximated dressing. Hole/bunker/green geometry © OpenStreetMap contributors (ODbL). Yardages: secondary-source card tables Dec 27 2026 — verify printed card/GHIN. Temps sample late-Feb normals, not forecast. <span id="sync"></span></div>
+ <div class="small" style="margin-top:14px">Imagery: USDA NAIP via USGS (public domain), color-enhanced for turf contrast (geometry unchanged). Elevation: USGS 3DEP 1m lidar DEM (AZ Maricopa/Pinal 2020, public domain; ~1.0–1.3m/px clips), vertical ×1.4 display-only — elevation & plays-like use true feet. Trees/shrubs/cacti detected from aerial, buildings/paths © OSM, rocks slope-scattered: approximated dressing. Surface overlay (fairway/rough/green/tee/bunker/water) from OSM polygons © OpenStreetMap contributors (ODbL), draped on lidar terrain; McDowell rough fringe + sparse bunkers approximated from hole corridors/imagery and labeled. Hole geometry © OSM (ODbL). Yardages: secondary-source card tables Dec 27 2026 — verify printed card/GHIN. Temps sample late-Feb normals, not forecast. <span id="sync"></span></div>
  <button class="big ghost" id="closeDrawer">Close</button>
 </div>
 
@@ -89,8 +99,8 @@ raptor:{4:[["blocked",1,260,330,"Dogleg right — don't cut corner blind",2]],6:
 talon:{3:[["bunker",1,330,430,"Three Sisters short-right swallow — layup/miss left",1]],5:[["bunker",0,95,133,"Massive front bunker, full carry; pot behind",1]],6:[["desert",-1,260,400,"Ridge left shoves balls left — bogey fine",2]],7:[["blocked",1,250,330,"Right-angle dogleg — less driver",2]],8:[["wash",0,120,175,"Wash carry — middle",2]],9:[["trees",0,300,380,"Tree centerline + rail-tie bunker right",2]],10:[["desert",1,280,422,"Canyon right — miss left",3]],11:[["water",0,0,130,"Island tee, all carry ~130 — club up, center",3]],12:[["wash",0,180,260,"Two wash carries — left-center",2],["desert",1,220,405,"Right canyon dead",3]],13:[["desert",1,200,277,"Drivable dogleg right, canyon + 8 bunkers — iron %",3]],14:[["bunker",0,430,500,"Cross-bunkers approach — bowl green",1]],15:[["desert",1,150,419,"Right dead whole way — left-center",3]],16:[["bunker",0,340,383,"Middle bunker — two-tier, backstop",1]],17:[["water",0,0,100,"Island green, no bailout — center wedge",3]],18:[["bunker",1,300,390,"Dogleg right, 3 corner bunkers",1],["water",-1,430,540,"Ponds left of green in two — layup right",3]]}};
 const HAZ_STYLE={water:["💧 Water","#4a90c2"],bunker:["🏖 Bunker","#e6d7ae"],wash:["🌵 Wash","#b98d55"],desert:["🏜 Desert/canyon","#c97b3f"],trees:["🌲 Trees","#3f7d38"],blocked:["🚧 Blocked line","#e08a3c"],ob:["⛔ OB","#d33"]};
 const SHOT_TYPES={stock:{label:"Stock",carry:1,disp:1,bias:0,apex:1,roll:12},draw:{label:"Draw ↩",carry:1,disp:1.1,bias:-12,apex:.85,roll:18},fade:{label:"Fade ↪",carry:.97,disp:.9,bias:12,apex:1.05,roll:8},punch:{label:"Punch",carry:.82,disp:.75,bias:0,apex:.35,roll:22},high:{label:"High",carry:.95,disp:1.05,bias:0,apex:1.35,roll:4},low:{label:"Low",carry:.96,disp:.9,bias:0,apex:.6,roll:16},layup:{label:"Layup",carry:.78,disp:.7,bias:0,apex:.9,roll:6},go:{label:"Go",carry:1.05,disp:1.3,bias:0,apex:1.1,roll:14}};
-let S={course:'talon',hole:17,player:'gibbs',club:9,shotType:'stock',aim:0,shots:[],shared:{plans:{},notes:[],bags:{}},tab:'Plan',hazardsOn:true,tilt:true,objectsOn:true,tap:null};
-let GEO=null,OBJECTS=null,objectsGroup=null,scene,camera,renderer,controls,terrain=null,overlay=new THREE.Group(),ballMesh=null,anim=null,camAnim=null;
+let S={course:'talon',hole:17,player:'gibbs',club:9,shotType:'stock',aim:0,shots:[],shared:{plans:{},notes:[],bags:{}},tab:'Plan',hazardsOn:true,tilt:true,objectsOn:true,tap:null,surfacesOn:true,legendOn:false};
+let GEO=null,OBJECTS=null,SURF=null,surfaceMesh=null,BLD=null,objectsGroup=null,scene,camera,renderer,controls,terrain=null,overlay=new THREE.Group(),ballMesh=null,anim=null,camAnim=null;
 let DEM=null; // {data,w,h,bbox,min}
 const YD=0.9144, EXAGG=1.4;
 function hole(){return COURSES[S.course].holes[S.hole-1]}
@@ -152,6 +162,107 @@ function landingFor(calc){const pts=holePts(),used=S.shots.reduce((a,s)=>a+s.car
  const land=base.pos.clone().add(dir.multiplyScalar(calc.carry*YD)).add(right.multiplyScalar(calc.landX*YD));
  land.y=heightAt(land.x,land.z);
  return{start:base.pos,land}}
+// ---- surface overlay (OSM polygons draped on lidar terrain)
+const SURF_STYLE={
+ g:{name:'Green',fill:'rgba(92,202,80,0.60)',line:'rgba(220,255,210,0.95)',dot:'#5cca50'},
+ f:{name:'Fairway',fill:'rgba(70,158,58,0.52)',line:'rgba(200,240,180,0.55)',dot:'#46a03a'},
+ t:{name:'Tee box',fill:'rgba(62,148,64,0.55)',line:'rgba(210,245,200,0.8)',dot:'#3e9440'},
+ r:{name:'Rough',fill:'rgba(26,90,36,0.56)',line:'rgba(120,190,110,0.35)',dot:'#1a5a24'},
+ b:{name:'Bunker',fill:'rgba(240,222,172,0.90)',line:'rgba(255,248,225,0.95)',dot:'#f0deac'},
+ w:{name:'Water',fill:'rgba(36,108,182,0.84)',line:'rgba(160,215,255,0.95)',dot:'#246cb6'},
+ path:{name:'Cart path',dot:'#d8c9a8'},desert:{name:'Desert / waste',dot:'#c9a06b'}};
+let surfLocalCache={};
+function surfLocal(course){if(surfLocalCache[course])return surfLocalCache[course];
+ const feats=(SURF&&SURF[course]||[]).map(f=>({k:f[0],pts:f[1].map(p=>proj(p[0],p[1]))}));
+ // proj uses current course bbox; only cache when course is active
+ if(course===S.course)surfLocalCache[course]=feats;return feats}
+function inPoly(pt,poly){let inside=false;
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){const xi=poly[i].x,zi=poly[i].z,xj=poly[j].x,zj=poly[j].z;
+  if(((zi>pt.z)!==(zj>pt.z))&&(pt.x<(xj-xi)*(pt.z-zi)/(zj-zi)+xi))inside=!inside}
+ return inside}
+function distSegM(pt,a,b){const dx=b.x-a.x,dz=b.z-a.z,L2=dx*dx+dz*dz;
+ let t=L2?((pt.x-a.x)*dx+(pt.z-a.z)*dz)/L2:0;t=Math.max(0,Math.min(1,t));
+ return Math.hypot(pt.x-(a.x+dx*t),pt.z-(a.z+dz*t))}
+function distPolyEdge(pt,poly){let d=1e9;for(let i=1;i<=poly.length;i++)d=Math.min(d,distSegM(pt,poly[i-1],poly[i%poly.length]));return d}
+function surfaceAt(pos){if(!SURF)return{name:'Desert / waste',dot:SURF_STYLE.desert.dot};
+ const feats=surfLocal(S.course);
+ for(const k of['g','b','w','t','f','r']){
+  for(const f of feats){if(f.k!==k)continue;
+   // bbox reject
+   if(inPoly(pos,f.pts))return{name:SURF_STYLE[k].name,dot:SURF_STYLE[k].dot,k}}}
+ // cart path (within ~2m of a path line)
+ if(OBJECTS&&OBJECTS[S.course]){for(const path of OBJECTS[S.course].paths){
+   let prev=null;for(const p of path){const v=proj(p[0],p[1]);
+    if(prev&&distSegM(pos,prev,v)<2.2)return{name:'Cart path',dot:SURF_STYLE.path.dot,k:'path'};prev=v}}}
+ // approximated rough fringe: near fairway edge or current hole corridor
+ let nearFair=1e9;for(const f of feats){if(f.k==='f'||f.k==='g')nearFair=Math.min(nearFair,distPolyEdge(pos,f.pts))}
+ const pts=holePts();let nearHole=1e9;
+ for(let i=1;i<pts.length;i++)nearHole=Math.min(nearHole,distSegM(pos,pts[i-1],pts[i]));
+ if(nearFair<17||nearHole<30)return{name:'Rough (approx fringe)',dot:SURF_STYLE.r.dot,k:'r',approx:true};
+ return{name:'Desert / waste',dot:SURF_STYLE.desert.dot,k:'desert'}}
+function buildSurfaceMesh(course,wM,hM){
+ if(surfaceMesh){scene.remove(surfaceMesh);surfaceMesh.material.map.dispose();surfaceMesh.material.dispose();surfaceMesh=null}
+ if(!SURF||!SURF[course])return;
+ const s=Math.min(4096/wM,4096/hM,2.1);
+ const cv=document.createElement('canvas');cv.width=Math.round(wM*s);cv.height=Math.round(hM*s);
+ const ctx=cv.getContext('2d');ctx.lineJoin='round';ctx.lineCap='round';
+ const X=v=>(v.x+wM/2)*s, Y=v=>(v.z+hM/2)*s;
+ const pathOf=pts=>{const p=new Path2D();pts.forEach((v,i)=>i?p.lineTo(X(v),Y(v)):p.moveTo(X(v),Y(v)));p.closePath();return p};
+ const feats=surfLocal(course);
+ // 1) approximated rough fringe: corridor stroke under everything (fills McDowell gaps)
+ ctx.strokeStyle='rgba(26,90,36,0.34)';ctx.lineWidth=48*s;
+ for(let hn=1;hn<=18;hn++){const hp=GEO[course].holes[String(hn)].map(p=>proj(p[0],p[1]));
+  ctx.beginPath();hp.forEach((v,i)=>i?ctx.lineTo(X(v),Y(v)):ctx.moveTo(X(v),Y(v)));ctx.stroke()}
+ // fairway dilation fringe
+ ctx.strokeStyle='rgba(26,90,36,0.30)';ctx.lineWidth=30*s;
+ for(const f of feats)if(f.k==='f')ctx.stroke(pathOf(f.pts));
+ // 2) OSM rough
+ for(const f of feats)if(f.k==='r'){ctx.fillStyle=SURF_STYLE.r.fill;ctx.fill(pathOf(f.pts))}
+ // 3) cart paths
+ if(OBJECTS&&OBJECTS[course]){ctx.strokeStyle='rgba(216,201,168,0.75)';ctx.lineWidth=Math.max(1.6,2.6*s);
+  for(const path of OBJECTS[course].paths){ctx.beginPath();
+   path.forEach((p,i)=>{const v=proj(p[0],p[1]);i?ctx.lineTo(X(v),Y(v)):ctx.moveTo(X(v),Y(v))});ctx.stroke()}}
+ // 4) fairway + mowing stripes
+ const fairPaths=feats.filter(f=>f.k==='f').map(f=>pathOf(f.pts));
+ for(const p of fairPaths){ctx.fillStyle=SURF_STYLE.f.fill;ctx.fill(p)}
+ if(fairPaths.length){ctx.save();const all=new Path2D();fairPaths.forEach(p=>all.addPath(p));ctx.clip(all);
+  const band=13*s,diag=cv.width+cv.height;
+  for(let d=-diag,i=0;d<diag;d+=band,i++){ctx.fillStyle=i%2?'rgba(255,255,255,0.075)':'rgba(0,40,0,0.075)';
+   ctx.beginPath();ctx.moveTo(d,0);ctx.lineTo(d+band,0);ctx.lineTo(d+band+cv.height,cv.height);ctx.lineTo(d+cv.height,cv.height);ctx.closePath();ctx.fill()}
+  ctx.restore();
+  ctx.strokeStyle=SURF_STYLE.f.line;ctx.lineWidth=Math.max(1.2,0.7*s);
+  for(const p of fairPaths)ctx.stroke(p)}
+ // 5) tee, green (+fringe ring), bunker, water
+ for(const k of['t','g','b','w']){
+  for(const f of feats){if(f.k!==k)continue;const p=pathOf(f.pts);
+   if(k==='g'){ctx.strokeStyle='rgba(140,220,120,0.55)';ctx.lineWidth=7*s;ctx.stroke(p)}
+   ctx.fillStyle=SURF_STYLE[k].fill;ctx.fill(p);
+   ctx.strokeStyle=SURF_STYLE[k].line;ctx.lineWidth=Math.max(1.4,0.85*s);ctx.stroke(p)}}
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ surfaceMesh=new THREE.Mesh(terrain.geometry,new THREE.MeshBasicMaterial({
+  map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+ surfaceMesh.position.y=0.38;surfaceMesh.renderOrder=1;surfaceMesh.visible=S.surfacesOn;
+ scene.add(surfaceMesh)}
+function updateBuildingVisibility(){if(!BLD)return;
+ const pts=holePts(),dummy=new THREE.Object3D();
+ BLD.items.forEach((it,i)=>{let d=1e9;
+  for(let j=1;j<pts.length;j++)d=Math.min(d,distSegM(it,pts[j-1],pts[j]));
+  const hide=d<88; // fade out clutter near the hole being planned
+  dummy.position.set(it.x,it.y+it.h/2,it.z);
+  dummy.scale.set(hide?0.001:it.w,hide?0.001:it.h,hide?0.001:it.d);
+  dummy.rotation.set(0,it.ang,0);dummy.updateMatrix();BLD.mesh.setMatrixAt(i,dummy.matrix);
+  dummy.position.y=it.y+it.h+0.9;
+  dummy.scale.set(hide?0.001:it.w*1.02,hide?0.001:1.9,hide?0.001:it.d*1.02);
+  dummy.rotation.y=it.ang+Math.PI/4;dummy.updateMatrix();BLD.roof.setMatrixAt(i,dummy.matrix)});
+ BLD.mesh.instanceMatrix.needsUpdate=true;BLD.roof.instanceMatrix.needsUpdate=true}
+function renderLegend(){const el=$('legend');el.classList.toggle('open',S.legendOn);
+ $('legendBtn').classList.toggle('on',S.legendOn);$('surfBtn').classList.toggle('on',S.surfacesOn);
+ el.innerHTML='<b>Surfaces</b><br>'+['f','r','g','t','b','w'].map(k=>
+  `<i style="background:${SURF_STYLE[k].dot}"></i>${SURF_STYLE[k].name}`).join('<br>')+
+  `<br><i style="background:${SURF_STYLE.path.dot}"></i>Cart path<br><i style="background:${SURF_STYLE.desert.dot}"></i>Desert / waste`+
+  '<br><span style="opacity:.75">Red/yellow dashed = OB / hazard line<br>McDowell rough fringe approximated</span>'}
+
 // ---- three setup
 function initThree(){scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc7e8);scene.fog=new THREE.Fog(0xcfe0ea,1400,4200);
  camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,1,8000);
@@ -223,7 +334,7 @@ async function loadCourse(course){$('loading').style.display='grid';
  geo.computeVertexNormals();
  if(terrain){scene.remove(terrain);terrain.geometry.dispose();terrain.material.map.dispose();terrain.material.dispose()}
  terrain=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tex,roughness:1,metalness:0}));terrain.receiveShadow=true;
- scene.add(terrain);buildObjects(course);$('loading').style.display='none';
+ scene.add(terrain);surfLocalCache={};buildSurfaceMesh(course,wM,hM);buildObjects(course);$('loading').style.display='none';
 }
 
 function buildObjects(course){if(objectsGroup){scene.remove(objectsGroup);
@@ -232,16 +343,26 @@ function buildObjects(course){if(objectsGroup){scene.remove(objectsGroup);
  const data=OBJECTS[course],dummy=new THREE.Object3D(),col=new THREE.Color();
  // vegetation: trees (trunk+canopy), shrubs (blob), cacti (column+arms approximated as tapered column)
  const trees=data.veg.filter(v=>v[4]===0),shrubs=data.veg.filter(v=>v[4]===1),cacti=data.veg.filter(v=>v[4]===2);
- const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.22,.34,1,5),
+ const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.30,.48,1,6),
   new THREE.MeshStandardMaterial({color:0x6b4a2f,roughness:1}),Math.max(1,trees.length));
- const canopy=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),
-  new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),Math.max(1,trees.length));
- trees.forEach((v,i)=>{const p=proj(v[0],v[1]),y=heightAt(p.x,p.z),th=v[2]*.45;
+ const canopyGeo=new THREE.IcosahedronGeometry(1,2);
+ {const pa=canopyGeo.attributes.position;let sd=987654;
+  const rnd=()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648};
+  for(let i=0;i<pa.count;i++){const f=0.82+rnd()*0.36;
+   pa.setXYZ(i,pa.getX(i)*f,pa.getY(i)*f*0.78,pa.getZ(i)*f)}canopyGeo.computeVertexNormals()}
+ const canopy=new THREE.InstancedMesh(canopyGeo,
+  new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),Math.max(1,trees.length*2));
+ trees.forEach((v,i)=>{const p=proj(v[0],v[1]),y=heightAt(p.x,p.z),th=v[2]*.34;
   dummy.position.set(p.x,y+th/2,p.z);dummy.scale.set(1,th,1);dummy.rotation.set(0,i*2.39,0);dummy.updateMatrix();
   trunk.setMatrixAt(i,dummy.matrix);
-  dummy.position.set(p.x,y+th+v[3]*.58,p.z);dummy.scale.set(v[3]*.82,v[3]*.66,v[3]*.82);dummy.updateMatrix();
-  canopy.setMatrixAt(i,dummy.matrix);
-  canopy.setColorAt(i,col.setHSL(.29+((i*37)%10)/220,.46,.15+((i*53)%10)/130))});
+  // two overlapping irregular blobs, low and wide — desert tree, not lollipop
+  dummy.position.set(p.x,y+th+v[3]*.42,p.z);dummy.scale.set(v[3]*1.02,v[3]*.72,v[3]*.96);
+  dummy.rotation.set(0,i*2.39,0);dummy.updateMatrix();canopy.setMatrixAt(i*2,dummy.matrix);
+  canopy.setColorAt(i*2,col.setHSL(.29+((i*37)%10)/220,.46,.14+((i*53)%10)/140));
+  const ox=Math.cos(i*2.39)*v[3]*.55,oz=Math.sin(i*2.39)*v[3]*.55;
+  dummy.position.set(p.x+ox,y+th+v[3]*.30,p.z+oz);dummy.scale.set(v[3]*.66,v[3]*.5,v[3]*.62);
+  dummy.rotation.set(0,i*1.37,0);dummy.updateMatrix();canopy.setMatrixAt(i*2+1,dummy.matrix);
+  canopy.setColorAt(i*2+1,col.setHSL(.27+((i*41)%10)/220,.44,.17+((i*31)%10)/140))});
  const shrub=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),
   new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),Math.max(1,shrubs.length));
  shrubs.forEach((v,i)=>{const p=proj(v[0],v[1]),y=heightAt(p.x,p.z);
@@ -258,15 +379,16 @@ function buildObjects(course){if(objectsGroup){scene.remove(objectsGroup);
  // buildings: instanced boxes from OSM footprints (approx height/orientation)
  const bld=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),
   new THREE.MeshStandardMaterial({roughness:.95}),Math.max(1,data.buildings.length));
- const roof=new THREE.InstancedMesh(new THREE.ConeGeometry(.72,1,4),
+ const roof=new THREE.InstancedMesh(new THREE.ConeGeometry(.5,1,4),
   new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),Math.max(1,data.buildings.length));
- data.buildings.forEach((v,i)=>{const p=proj(v[0],v[1]),y=heightAt(p.x,p.z);
-  dummy.position.set(p.x,y+v[5]/2,p.z);dummy.scale.set(v[2],v[5],v[3]);
-  dummy.rotation.set(0,-v[4]*Math.PI/180,0);dummy.updateMatrix();bld.setMatrixAt(i,dummy.matrix);
-  bld.setColorAt(i,col.setHSL(.08,.32,.72+((i*31)%10)/60));
-  dummy.position.y=y+v[5]+1.1;dummy.scale.set(v[2]*.7,2.2,v[3]*.7);dummy.rotation.y+=Math.PI/4;
-  dummy.updateMatrix();roof.setMatrixAt(i,dummy.matrix);
-  roof.setColorAt(i,col.setHSL(.05+((i*17)%6)/100,.42,.34+((i*23)%10)/70))});
+ const bldItems=data.buildings.map(v=>{const p=proj(v[0],v[1]);
+  // OSM footprint bbox diagonals inflate size: shrink + cap, muted stucco/roof
+  return{x:p.x,z:p.z,y:heightAt(p.x,p.z),w:Math.min(24,v[2]*.62),d:Math.min(24,v[3]*.62),
+   h:Math.min(6.5,v[5]),ang:-v[4]*Math.PI/180}});
+ bldItems.forEach((it,i)=>{
+  bld.setColorAt(i,col.setHSL(.08,.26,.66+((i*31)%10)/70));
+  roof.setColorAt(i,col.setHSL(.05+((i*17)%6)/100,.36,.36+((i*23)%10)/80))});
+ BLD={mesh:bld,roof,items:bldItems};
  [bld,roof].forEach(m=>{m.castShadow=true;m.receiveShadow=true;m.instanceMatrix.needsUpdate=true;
   if(m.instanceColor)m.instanceColor.needsUpdate=true;objectsGroup.add(m)});
  // cart paths: flat ribbons following terrain
@@ -293,7 +415,7 @@ function buildObjects(course){if(objectsGroup){scene.remove(objectsGroup);
  rockPts.forEach((v,i)=>{dummy.position.set(v[0],heightAt(v[0],v[1])+v[2]*.35,v[1]);
   dummy.scale.set(v[2],v[2]*.7,v[2]);dummy.rotation.set(i,i*2.1,0);dummy.updateMatrix();rocks.setMatrixAt(i,dummy.matrix)});
  rocks.castShadow=true;rocks.instanceMatrix.needsUpdate=true;objectsGroup.add(rocks);
- objectsGroup.visible=S.objectsOn;scene.add(objectsGroup)}
+ objectsGroup.visible=S.objectsOn;scene.add(objectsGroup);updateBuildingVisibility()}
 function clearOverlay(){while(overlay.children.length){const o=overlay.children.pop();o.geometry?.dispose();o.material?.dispose()}}
 function lineLoop(pts,color,opacity=1,yOff=1.2){const p=pts.map(v=>new THREE.Vector3(v.x,heightAt(v.x,v.z)+yOff,v.z));
  const g=new THREE.BufferGeometry().setFromPoints(p);return new THREE.LineLoop(g,new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity}))}
@@ -303,13 +425,27 @@ function drawOverlay(){clearOverlay();chipData=[];
  // hole centerline tube
  const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p.x,p.y+1.1,p.z)));
  overlay.add(new THREE.Mesh(new THREE.TubeGeometry(curve,80,1.15,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92})));
- // hazards outlines
- if(S.hazardsOn){for(const f of GEO[S.course].feats){if(f[0]!=='b')continue;
-   const pp=f[1].map(p=>proj(p[0],p[1]));
-   // only near this hole
-   const c=pp.reduce((a,p)=>a.clone().add(p),new THREE.Vector3()).multiplyScalar(1/pp.length);
-   let near=1e9;for(const hp of pts)near=Math.min(near,c.distanceTo(hp));if(near>170)continue;
-   overlay.add(lineLoop(pp,f[0]==='b'?0xffd27a:0x53b7ff,.95))}}
+ // hazard / OB lines (schematic windows from sourced notes, draped)
+ if(S.hazardsOn){const used0=S.shots.reduce((a,x)=>a+x.carry,0);
+  for(const [type,side,from,to,label,sev] of hazards()){
+   const colr=type==='ob'?0xff3b30:type==='water'?0x53b7ff:type==='bunker'?0xffd27a:0xffa63c;
+   const off=side===0?0:side*30;const linePts=[];
+   for(let d=from;d<=to;d+=8){const e=effPoint(d*YD);
+    const right=new THREE.Vector3(-e.dir.z,0,e.dir.x);
+    const q=e.pos.clone().add(right.multiplyScalar(off*YD));q.y=heightAt(q.x,q.z)+1.6;linePts.push(q)}
+   if(linePts.length>1){const g=new THREE.BufferGeometry().setFromPoints(linePts);
+    const ln=new THREE.Line(g,new THREE.LineDashedMaterial({color:colr,dashSize:7,gapSize:5,transparent:true,opacity:.95}));
+    ln.computeLineDistances();overlay.add(ln)}
+   if(side===0){ // across-hazard: cross line at near edge
+    const e=effPoint(from*YD),right=new THREE.Vector3(-e.dir.z,0,e.dir.x);
+    const a=e.pos.clone().add(right.clone().multiplyScalar(-38*YD)),b2=e.pos.clone().add(right.multiplyScalar(38*YD));
+    [a,b2].forEach(q=>q.y=heightAt(q.x,q.z)+1.6);
+    const g=new THREE.BufferGeometry().setFromPoints([a,b2]);
+    const ln=new THREE.Line(g,new THREE.LineDashedMaterial({color:colr,dashSize:6,gapSize:4}));
+    ln.computeLineDistances();overlay.add(ln)}
+   if(S.legendOn){const mid=effPoint((from+to)/2*YD),right=new THREE.Vector3(-mid.dir.z,0,mid.dir.x);
+    const q=mid.pos.clone().add(right.multiplyScalar(off*YD));q.y=heightAt(q.x,q.z)+9;
+    chipData.push({pos:q,html:HAZ_STYLE[type][0],cls:'haz'})}}}
  // green outline + flag
  const gp=greenPoly();
  if(gp){overlay.add(lineLoop(gp.pts,0x39e6c3,1,1.4));
@@ -333,14 +469,15 @@ function drawOverlay(){clearOverlay();chipData=[];
  dot.position.set(land.x,land.y+2,land.z);overlay.add(dot);
  const teeDot=new THREE.Mesh(new THREE.SphereGeometry(2.6,16,16),new THREE.MeshBasicMaterial({color:0x111111}));
  teeDot.position.set(start.x,start.y+2,start.z);overlay.add(teeDot);
- chipData.push({pos:land.clone().add(new THREE.Vector3(0,12,0)),html:`${cl[0].replace(' Wood','W').replace(' Iron','i')} · ${calc.carry}<small>LANDS · LEAVES ${Math.max(0,h[2]-used-calc.carry)}Y</small>`,cls:'club'});
+ const landSurf=surfaceAt(land);S._landSurf=landSurf;
+ chipData.push({pos:land.clone().add(new THREE.Vector3(0,13,0)),html:`${cl[0].replace(' Wood','W').replace(' Iron','i')} · ${calc.carry}<small>LANDS ${landSurf.name.toUpperCase()} · LEAVES ${Math.max(0,h[2]-used-calc.carry)}Y</small>`,cls:'club'});
  if(S.tap){const tp=S.tap.pos;
   const tring=new THREE.Mesh(new THREE.RingGeometry(3.4,4.4,40),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));
   tring.rotation.x=-Math.PI/2;tring.position.set(tp.x,tp.y+1.6,tp.z);overlay.add(tring);
   const tpin=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,15),new THREE.MeshBasicMaterial({color:0xffffff}));
   tpin.position.set(tp.x,tp.y+7.5,tp.z);overlay.add(tpin);
   chipData.push({pos:tp.clone().add(new THREE.Vector3(0,27,0)),
-   html:`${S.tap.distYd}Y<small>TAP · ${S.tap.toGreenYd}Y TO GREEN · ${S.tap.elevDeltaFt>=0?'+':''}${S.tap.elevDeltaFt}FT</small>`,cls:''})}
+   html:`${S.tap.distYd}Y<small>${surfaceAt(tp).name.toUpperCase()} · ${S.tap.toGreenYd}Y TO GREEN · ${S.tap.elevDeltaFt>=0?'+':''}${S.tap.elevDeltaFt}FT</small>`,cls:''})}
  S._cur={start,land,calc,arcPts};
  updateFCB();renderChipsDOM();
 }
@@ -380,11 +517,12 @@ function renderTop(){$('courses').innerHTML=Object.entries(COURSES).map(([k,c])=
  document.querySelectorAll('[data-hole]').forEach(b=>b.onclick=()=>{S.hole=+b.dataset.hole;S.shots=[];S.tap=null;suggestClub();render();frameHole();
   b.scrollIntoView({inline:'center',block:'nearest'})});
  const cl=bag()[S.club],calc=shotCalc(cl),used=S.shots.reduce((a,s)=>a+s.carry,0),risk=hazardRisk(calc,used);
- $('shotbar').innerHTML=`<b>${cl[0]}</b> ${SHOT_TYPES[S.shotType].label} · carry ${calc.carry}y<br><span style="opacity:.85">${S.tap?`📍 tap ${S.tap.distYd}y (${S.tap.forwardYd} fwd, ${Math.abs(S.tap.lateralYd)}${S.tap.lateralYd<0?'L':'R'}) · ${S.tap.toGreenYd}y to green · plays ${playsLikeYd(S.tap.distYd,S.tap.elevDeltaFt)}y`:(risk.hits.length?'⚠ pattern clips '+risk.hits.map(x=>HAZ_STYLE[x.type][0]).join(', '):'✓ clears sourced trouble')+' · tap map to aim'}</span>`;
+ const ls=S._landSurf;
+ $('shotbar').innerHTML=`<b>${cl[0]}</b> ${SHOT_TYPES[S.shotType].label} · ${calc.carry}y${ls?` → <span class="surfDot" style="background:${ls.dot}"></span>${ls.name}`:''}<br><span style="opacity:.85">${S.tap?`📍 ${S.tap.distYd}y ${surfaceAt(S.tap.pos).name} · ${S.tap.toGreenYd}y to green · plays ${playsLikeYd(S.tap.distYd,S.tap.elevDeltaFt)}y`:(risk.hits.length?'⚠ clips '+risk.hits.map(x=>HAZ_STYLE[x.type][0]).join(', '):'✓ clears trouble')+' · tap to aim'}</span>`;
 }
 function suggestClub(){const h=hole(),used=S.shots.reduce((a,s)=>a+s.carry,0),rem=h[2]-used,b=bag();
  let bi=0,bd=1e9;b.forEach((cl,i)=>{const c=shotCalc(cl).carry;const d=rem-c<0?(c-rem)*2+40:Math.abs(rem-c-(rem>200?110:0));if(d<bd){bd=d;bi=i}});S.club=bi}
-function render(){renderTop();drawOverlay();renderDrawer()}
+function render(){drawOverlay();renderTop();renderDrawer();updateBuildingVisibility();renderLegend()}
 const TABS=['Plan','Hole','Bag','Players','Match','Team'];
 function renderDrawer(){$('tabs').innerHTML=TABS.map(t=>`<button class="${t===S.tab?'on':''}" data-tab="${t}">${t}</button>`).join('');
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;renderDrawer()});
@@ -396,13 +534,13 @@ function renderDrawer(){$('tabs').innerHTML=TABS.map(t=>`<button class="${t===S.
   <label>Aim <span id="aimVal">${S.aim===0?'center':S.aim<0?Math.abs(S.aim)+'y left':S.aim+'y right'}</span></label>
   <input type="range" id="aim" min="-40" max="40" value="${S.aim}">
   <div class="grid"><div><label>Carry</label><div class="stat">${calc.carry}y</div></div><div><label>Leaves</label><div class="stat">${Math.max(0,rem-calc.carry)}y</div></div></div>
-  <div class="small">${SHOT_TYPES[S.shotType].label} ${cl[0]}: total ~${calc.total}y, dispersion ±${Math.round(calc.disp/2)}y${calc.bias?', bias '+calc.bias+'y':''}. ${risk.hits.length?'⚠ Overlaps '+risk.hits.map(x=>HAZ_STYLE[x.type][0]+' '+Math.round(x.frac*100)+'%').join(', '):'✓ Clears sourced trouble.'}${cl[2]>=50?' ⚠ Two-way miss — room both sides.':''}</div>
+  <div class="small">${S._landSurf?`Lands: <span class="surfDot" style="background:${S._landSurf.dot}"></span><b>${S._landSurf.name}</b>. `:''}${SHOT_TYPES[S.shotType].label} ${cl[0]}: total ~${calc.total}y, dispersion ±${Math.round(calc.disp/2)}y${calc.bias?', bias '+calc.bias+'y':''}. ${risk.hits.length?'⚠ Overlaps '+risk.hits.map(x=>HAZ_STYLE[x.type][0]+' '+Math.round(x.frac*100)+'%').join(', '):'✓ Clears sourced trouble.'}${cl[2]>=50?' ⚠ Two-way miss — room both sides.':''}</div>
   <button class="big" id="hit">▶ Hit it — see where it lands</button>
   <button class="big ghost" id="addShot">Add shot to plan</button>
   <button class="big ghost" id="autoBtn">🤖 Auto-plan (hazard-aware)</button><div id="autoOut"></div>
   <div class="small" style="margin-top:10px">${S.shots.length?S.shots.map((s,i)=>`${i+1}. ${s.club} ${SHOT_TYPES[s.type].label} ${s.carry}y → leaves ${s.leaves}y`).join('<br>'):'No shots in plan yet.'}</div>
   ${S.shots.length?'<button class="big ghost" id="clearShots">Clear plan</button>':''}</div>
-  <div class="card"><div class="chips"><button id="tiltBtn" class="${S.tilt?'on':''}">3D tilt</button><button id="hazBtn" class="${S.hazardsOn?'on':''}">Hazard outlines</button><button id="objBtn" class="${S.objectsOn?'on':''}">3D objects</button><button id="frameBtn">Re-frame hole</button></div></div>`}
+  <div class="card"><div class="chips"><button id="tiltBtn" class="${S.tilt?'on':''}">3D tilt</button><button id="hazBtn" class="${S.hazardsOn?'on':''}">Hazard outlines</button><button id="objBtn" class="${S.objectsOn?'on':''}">3D objects</button><button id="surfBtn2" class="${S.surfacesOn?'on':''}">Surfaces</button><button id="legendBtn2" class="${S.legendOn?'on':''}">Legend/labels</button><button id="frameBtn">Re-frame hole</button></div></div>`}
  else if(S.tab==='Hole'){const hz=hazards();
   html=`<div class="card"><b>${c.full} #${S.hole}${h[3]?' — '+h[3]:''}</b><div class="small">Par ${h[0]} · HDCP ${h[1]} · ${h[2]}y · ${c.tee}<br>${c.day} · ${S.hole<=9?c.formats[0]:c.formats[1]} · sample ~${tempAt()}°F<br>Strategy: ${h[4]||'—'}</div>
   <div style="margin-top:8px"><b>⚠ Trouble</b>${S.course==='mcdowell'?' <span class="small">(sourced only; bunker outlines from OSM, sparse here)</span>':''}
@@ -438,6 +576,8 @@ function renderDrawer(){$('tabs').innerHTML=TABS.map(t=>`<button class="${t===S.
  const tilt=$('tiltBtn');if(tilt)tilt.onclick=()=>{S.tilt=!S.tilt;frameHole();renderDrawer()};
  const hz2=$('hazBtn');if(hz2)hz2.onclick=()=>{S.hazardsOn=!S.hazardsOn;render()};
  const ob=$('objBtn');if(ob)ob.onclick=()=>{S.objectsOn=!S.objectsOn;if(objectsGroup)objectsGroup.visible=S.objectsOn;renderDrawer()};
+ const sf=$('surfBtn2');if(sf)sf.onclick=()=>{S.surfacesOn=!S.surfacesOn;if(surfaceMesh)surfaceMesh.visible=S.surfacesOn;render()};
+ const lg=$('legendBtn2');if(lg)lg.onclick=()=>{S.legendOn=!S.legendOn;render()};
  const fr=$('frameBtn');if(fr)fr.onclick=()=>{$('drawer').classList.remove('open');frameHole()};
  const sb=$('saveBag');if(sb)sb.onclick=async()=>{const nb=bag().map((x,i)=>[x[0],+$('tabBody').querySelector(`[data-bag="${i}"]`).value||x[1],x[2],x[3]]);
    S.shared.bags[S.player]=nb;await saveShared();render()};
@@ -465,10 +605,12 @@ window.__wcTest={state:()=>S,
    lonLat:window.__wcTest.lonLatOf(t.pos)}:null}},
  elevFtAt:(lon,lat)=>{const p=proj(lon,lat);return elevFt(p.x,p.z)},
  greenCenter:()=>{const gp=greenPoly();return gp?window.__wcTest.lonLatOf(gp.center):null},
- teePos:()=>window.__wcTest.lonLatOf(effPoint(0).pos)};
+ teePos:()=>window.__wcTest.lonLatOf(effPoint(0).pos),surfaceAtLonLat:(lon,lat)=>surfaceAt(proj(lon,lat)).name,landingSurface:()=>S._landSurf?S._landSurf.name:null};
+$('surfBtn').onclick=()=>{S.surfacesOn=!S.surfacesOn;if(surfaceMesh)surfaceMesh.visible=S.surfacesOn;render()};
+$('legendBtn').onclick=()=>{S.legendOn=!S.legendOn;render()};
 $('planFab').onclick=()=>{$('drawer').classList.add('open');renderDrawer()};
 $('closeDrawer').onclick=()=>$('drawer').classList.remove('open');
-(async()=>{try{GEO=await (await fetch('assets/geo.json')).json();OBJECTS=await (await fetch('assets/objects.json')).json().catch(()=>null)}catch(e){$('loading').innerHTML='Failed to load course geometry.';return}
+(async()=>{try{GEO=await (await fetch('assets/geo.json')).json();OBJECTS=await (await fetch('assets/objects.json')).json().catch(()=>null);SURF=await (await fetch('assets/surfaces.json')).json().catch(()=>null)}catch(e){$('loading').innerHTML='Failed to load course geometry.';return}
  initThree();
  try{const r=await fetch('/api/shared');if(!r.ok)throw 0;S.shared=await r.json();$('sync').textContent='Shared sync on ✓'}
  catch(e){try{S.shared=JSON.parse(localStorage.getItem('wc-shared')||'{"plans":{},"notes":[],"bags":{}}')}catch(_){}$('sync').textContent='Local mode.'}
