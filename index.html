@@ -132,15 +132,17 @@ function pathLen(pts){let L=0;for(let i=1;i<pts.length;i++)L+=pts[i].distanceTo(
 function pointAlong(pts,distM){let acc=0;for(let i=1;i<pts.length;i++){const seg=pts[i].distanceTo(pts[i-1]);
  if(acc+seg>=distM){const t=(distM-acc)/seg;return{pos:pts[i-1].clone().lerp(pts[i],t),dir:pts[i].clone().sub(pts[i-1]).setY(0).normalize()}}acc+=seg}
  return{pos:pts[pts.length-1].clone(),dir:pts[pts.length-1].clone().sub(pts[pts.length-2]).setY(0).normalize()}}
+function teeOffsetM(){const pts=holePts();return Math.max(0,pathLen(pts)-hole()[2]*YD)}
+function effPoint(distM){return pointAlong(holePts(),teeOffsetM()+distM)}
 function greenPoly(){const pts=holePts(),end=pts[pts.length-1];let best=null,bd=1e9;
  for(const f of GEO[S.course].feats){if(f[0]!=='g')continue;const pp=f[1].map(p=>proj(p[0],p[1]));
   const c=pp.reduce((a,p)=>a.add(p),new THREE.Vector3()).multiplyScalar(1/pp.length);const d=c.distanceTo(end);
   if(d<bd){bd=d;best={pts:pp,center:c}}}return best}
 function currentPos(){const pts=holePts(),used=S.shots.reduce((a,s)=>a+s.carry,0);
  if(S.shots.length&&S.shots[S.shots.length-1].landPos)return S.shots[S.shots.length-1].landPos.clone();
- return pointAlong(pts,used*YD).pos}
+ return effPoint(used*YD).pos}
 function landingFor(calc){const pts=holePts(),used=S.shots.reduce((a,s)=>a+s.carry,0);
- const base=S.shots.length&&S.shots[S.shots.length-1].landPos?{pos:S.shots[S.shots.length-1].landPos.clone(),dir:pointAlong(pts,used*YD).dir}:pointAlong(pts,used*YD);
+ const base=S.shots.length&&S.shots[S.shots.length-1].landPos?{pos:S.shots[S.shots.length-1].landPos.clone(),dir:effPoint(used*YD).dir}:effPoint(used*YD);
  const dir=base.dir.clone();const ang=Math.atan2(calc.landX,calc.carry);
  dir.applyAxisAngle(new THREE.Vector3(0,1,0),-ang);
  const land=base.pos.clone().add(dir.multiplyScalar(calc.carry*YD));land.y=heightAt(land.x,land.z);
@@ -169,7 +171,7 @@ function tapTerrain(e){if(!terrain)return;const r=renderer.domElement.getBoundin
  const b=bag();let bi=0,bd=1e9;b.forEach((cl,i)=>{const d=Math.abs(shotCalc(cl).carry-distYd);if(d<bd){bd=d;bi=i}});
  S.club=bi;
  // aim offset from hole direction
- const pts=holePts(),used=S.shots.reduce((a,s)=>a+s.carry,0),dir=pointAlong(pts,used*YD).dir;
+ const used=S.shots.reduce((a,s)=>a+s.carry,0),dir=effPoint(used*YD).dir;
  const to=hit.point.clone().sub(cur).setY(0);const cross=dir.x*to.z-dir.z*to.x;
  const lateral=(cross>0?-1:1)*to.length()*Math.sqrt(Math.max(0,1-Math.pow(Math.max(-1,Math.min(1,dir.dot(to.clone().normalize()))),2)))/YD;
  S.aim=Math.max(-40,Math.min(40,Math.round(lateral-(bag()[S.club][3]||0))));
@@ -207,7 +209,7 @@ function drawOverlay(){clearOverlay();chipData=[];
  const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p.x,p.y+1.1,p.z)));
  overlay.add(new THREE.Mesh(new THREE.TubeGeometry(curve,80,1.15,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92})));
  // hazards outlines
- if(S.hazardsOn){for(const f of GEO[S.course].feats){if(f[0]==='g')continue;
+ if(S.hazardsOn){for(const f of GEO[S.course].feats){if(f[0]!=='b')continue;
    const pp=f[1].map(p=>proj(p[0],p[1]));
    // only near this hole
    const c=pp.reduce((a,p)=>a.clone().add(p),new THREE.Vector3()).multiplyScalar(1/pp.length);
@@ -230,7 +232,7 @@ function drawOverlay(){clearOverlay();chipData=[];
  const arcPts=[];for(let i=0;i<=40;i++){const t=i/40,p=start.clone().lerp(land,t);
   p.y=Math.max(heightAt(p.x,p.z),start.y+(land.y-start.y)*t)+Math.sin(t*Math.PI)*calc.carry*YD*.16*calc.apex+2;arcPts.push(p)}
  overlay.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arcPts),60,.55,5),new THREE.MeshBasicMaterial({color:0xffb14e})));
- const ring=new THREE.Mesh(new THREE.RingGeometry(calc.disp*YD*.42,calc.disp*YD*.5,48),new THREE.MeshBasicMaterial({color:0xff5544,side:THREE.DoubleSide,transparent:true,opacity:.85}));
+ const ring=new THREE.Mesh(new THREE.RingGeometry(calc.disp*YD*.46,calc.disp*YD*.5,48),new THREE.MeshBasicMaterial({color:0xff5544,side:THREE.DoubleSide,transparent:true,opacity:.55}));
  ring.rotation.x=-Math.PI/2;ring.position.set(land.x,land.y+1.3,land.z);overlay.add(ring);
  const dot=new THREE.Mesh(new THREE.SphereGeometry(2.4,16,16),new THREE.MeshBasicMaterial({color:0xffffff}));
  dot.position.set(land.x,land.y+2,land.z);overlay.add(dot);
@@ -250,11 +252,11 @@ function projectChips(){chipData.forEach((c,i)=>{const el=$('chip'+i);if(!el)ret
  const v=c.pos.clone().project(camera);
  if(v.z>1||v.x<-1.05||v.x>1.05||v.y<-1.05||v.y>1.05){el.style.display='none';return}
  el.style.display='block';el.style.left=((v.x+1)/2*innerWidth)+'px';el.style.top=((-v.y+1)/2*innerHeight)+'px'})}
-function frameHole(animate=true){const pts=holePts(),tee=pts[0],green=pts[pts.length-1];
+function frameHole(animate=true){const pts=holePts(),tee=effPoint(0).pos,green=pts[pts.length-1];
  const dir=green.clone().sub(tee).setY(0).normalize(),len=tee.distanceTo(green);
  const mid=tee.clone().lerp(green,.46);
- const dist=Math.max(320,len*1.05);
- const camPos=S.tilt?tee.clone().add(dir.clone().multiplyScalar(-len*.34)).add(new THREE.Vector3(0,dist*.62,0))
+ const dist=Math.max(280,len*.92);
+ const camPos=S.tilt?tee.clone().add(dir.clone().multiplyScalar(-len*.24)).add(new THREE.Vector3(0,dist*.55,0))
                     :mid.clone().add(new THREE.Vector3(0,dist*1.25,0.01));
  if(animate)camAnim={p0:camera.position.clone(),t0:controls.target.clone(),p1:camPos,t1:mid,start:performance.now(),dur:950};
  else{camera.position.copy(camPos);controls.target.copy(mid)}}
