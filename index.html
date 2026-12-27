@@ -97,7 +97,7 @@ const EST=[["Driver",266,28,0],["3 Wood",249,32,0],["5 Wood",232,30,0],["4 Hybri
 const TEMPS=[[7,48],[8,52],[9,56],[10,60],[11,64],[12,67],[13,69],[14,70]];
 const HAZ={mcdowell:{5:[["blocked",-1,250,300,"Dogleg left — line blocked if you chase the corner",2]],8:[["desert",0,90,150,"Desert carry — bail long/right",2]],9:[["bunker",-1,220,280,"Split fairway — aggressive inside left bunker; safe right",1],["blocked",-1,280,340,"Dogleg left ~90° — second line can be blocked",2]],11:[["bunker",0,230,300,"Huge bunker dissects fairway — left tighter, better angle",1]],13:[["bunker",-1,244,282,"Fairway bunker left 244–282 from Gold (sourced)",1]],16:[["bunker",0,270,310,"Almost driveable — trouble guards green",1]],17:[["water",1,150,205,"Over water, lake right — bail left",3]],18:[["bunker",0,220,290,"Waste bunker mid-fairway, angled",1],["ob",1,180,382,"OB range right / houses left",3]]},
 raptor:{4:[["blocked",1,260,330,"Dogleg right — don't cut corner blind",2]],6:[["bunker",0,290,334,"Layup vs drive — green guarded",1]],9:[["blocked",1,280,360,"Dogleg — don't cut it",2]],10:[["water",1,240,340,"Quill Creek right/across — wide left bailout",3]],15:[["wash",-1,240,330,"Wash — favor right",2]],18:[["water",1,300,470,"Lake right — layup left-center",3]]},
-talon:{3:[["bunker",1,330,430,"Three Sisters short-right swallow — layup/miss left",1]],5:[["bunker",0,95,133,"Massive front bunker, full carry; pot behind",1]],6:[["desert",-1,260,400,"Ridge left shoves balls left — bogey fine",2]],7:[["blocked",1,250,330,"Right-angle dogleg — less driver",2]],8:[["wash",0,120,175,"Wash carry — middle",2]],9:[["trees",0,300,380,"Tree centerline + rail-tie bunker right",2]],10:[["desert",1,280,422,"Canyon right — miss left",3]],11:[["water",0,0,130,"Island tee, all carry ~130 — club up, center",3]],12:[["wash",0,180,260,"Two wash carries — left-center",2],["desert",1,220,405,"Right canyon dead",3]],13:[["desert",1,200,277,"Drivable dogleg right, canyon + 8 bunkers — iron %",3]],14:[["bunker",0,430,500,"Cross-bunkers approach — bowl green",1]],15:[["desert",1,150,419,"Right dead whole way — left-center",3]],16:[["bunker",0,340,383,"Middle bunker — two-tier, backstop",1]],17:[["water",0,0,100,"Island green, no bailout — center wedge",3]],18:[["bunker",1,300,390,"Dogleg right, 3 corner bunkers",1],["water",-1,430,540,"Ponds left of green in two — layup right",3]]}};
+talon:{3:[["bunker",1,400,465,"Three Sisters bunkers short-right of green (mapped 437-455) — layup/miss left",1]],5:[["bunker",0,95,133,"Massive front bunker, full carry; pot behind",1]],6:[["desert",-1,260,400,"Ridge left shoves balls left — bogey fine",2]],7:[["blocked",1,250,330,"Right-angle dogleg — less driver",2]],8:[["wash",0,120,175,"Wash carry — middle",2]],9:[["trees",0,300,380,"Tree centerline + rail-tie bunker right",2]],10:[["desert",1,280,422,"Canyon right — miss left",3]],11:[["water",0,0,130,"Island tee, all carry ~130 — club up, center",3]],12:[["wash",0,180,260,"Two wash carries — left-center",2],["desert",1,220,405,"Right canyon dead",3]],13:[["desert",1,200,277,"Drivable dogleg right, canyon + 8 bunkers — iron %",3]],14:[["bunker",0,430,520,"Cross-bunkers approach (mapped 434-519) — bowl green",1]],15:[["desert",1,150,419,"Right dead whole way — left-center",3]],16:[["bunker",0,330,383,"Middle bunker (mapped 333-341) — two-tier, backstop",1]],17:[["water",0,0,100,"Island green, no bailout — center wedge",3]],18:[["bunker",1,300,390,"Dogleg right, 3 corner bunkers",1],["water",-1,430,540,"Ponds left of green in two — layup right",3]]}};
 const HAZ_STYLE={water:["💧 Water","#4a90c2"],bunker:["🏖 Bunker","#e6d7ae"],wash:["🌵 Wash","#b98d55"],desert:["🏜 Desert/canyon","#c97b3f"],trees:["🌲 Trees","#3f7d38"],blocked:["🚧 Blocked line","#e08a3c"],ob:["⛔ OB","#d33"]};
 const SHOT_TYPES={stock:{label:"Stock",carry:1,disp:1,bias:0,apex:1,roll:12},draw:{label:"Draw ↩",carry:1,disp:1.1,bias:-12,apex:.85,roll:18},fade:{label:"Fade ↪",carry:.97,disp:.9,bias:12,apex:1.05,roll:8},punch:{label:"Punch",carry:.82,disp:.75,bias:0,apex:.35,roll:22},high:{label:"High",carry:.95,disp:1.05,bias:0,apex:1.35,roll:4},low:{label:"Low",carry:.96,disp:.9,bias:0,apex:.6,roll:16},layup:{label:"Layup",carry:.78,disp:.7,bias:0,apex:.9,roll:6},go:{label:"Go",carry:1.05,disp:1.3,bias:0,apex:1.1,roll:14}};
 let S={course:'talon',hole:17,player:'gibbs',club:9,shotType:'stock',aim:0,shots:[],shared:{plans:{},notes:[],bags:{}},tab:'Plan',hazardsOn:true,tilt:true,objectsOn:true,tap:null,surfacesOn:true,legendOn:false};
@@ -148,8 +148,25 @@ function pointAlong(pts,distM){if(distM<0){const dir=pts[1].clone().sub(pts[0]).
  let acc=0;for(let i=1;i<pts.length;i++){const seg=Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z);
  if(acc+seg>=distM){const t=(distM-acc)/seg;return{pos:pts[i-1].clone().lerp(pts[i],t),dir:pts[i].clone().sub(pts[i-1]).setY(0).normalize()}}acc+=seg}
  return{pos:pts[pts.length-1].clone(),dir:pts[pts.length-1].clone().sub(pts[pts.length-2]).setY(0).normalize()}}
-function teeOffsetM(){const pts=holePts();return pathLen(pts)-hole()[2]*YD} // negative: extrapolate tee behind OSM line start
-function effPoint(distM){return pointAlong(holePts(),teeOffsetM()+distM)}
+function rawTeeOffsetM(){const pts=holePts();return pathLen(pts)-hole()[2]*YD}
+function teeOffsetM(){// Audit Dec27 (54 holes): Grayhawk OSM lines start at back tee, positive
+ // offset walks forward to Palo Verde and lands on a tee box (verified). McDowell lines
+ // start at/near the tee; forcing tee 36-69y behind the line to match card put it in
+ // desert/houses (#1/#6/#9/#11/#15) — card>line there is dogleg measure + card conflicts
+ // (#9/#15), not a tee that far back. Cap backward extrapolation at 15y; F/C/B then reads
+ // honest straight-line GPS and hole meta flags it.
+ return Math.max(-15*YD,rawTeeOffsetM())}
+function effPoint(distM){const r=pointAlong(holePts(),teeOffsetM()+distM);
+ if(distM===0&&SURF){ // snap tee onto nearest tee box if extrapolated tee missed it
+  let best=null,bd=1e9;
+  for(const f of surfLocal(S.course)){if(f.k!=='t')continue;
+   for(let i=1;i<=f.pts.length;i++){const a=f.pts[i-1],b=f.pts[i%f.pts.length];
+    const dx=b.x-a.x,dz=b.z-a.z,L2=dx*dx+dz*dz;
+    let t=L2?((r.pos.x-a.x)*dx+(r.pos.z-a.z)*dz)/L2:0;t=Math.max(0,Math.min(1,t));
+    const q=new THREE.Vector3(a.x+dx*t,0,a.z+dz*t),d=Math.hypot(r.pos.x-q.x,r.pos.z-q.z);
+    if(d<bd){bd=d;best=q}}}
+  if(best&&bd>18&&bd<45){best.y=heightAt(best.x,best.z);r.pos=best}}
+ return r}
 function greenPoly(){const pts=holePts(),end=pts[pts.length-1];let best=null,bd=1e9;
  for(const f of GEO[S.course].feats){if(f[0]!=='g')continue;const pp=f[1].map(p=>proj(p[0],p[1]));
   const c=pp.reduce((a,p)=>a.add(p),new THREE.Vector3()).multiplyScalar(1/pp.length);const d=Math.hypot(c.x-end.x,c.z-end.z);
@@ -515,7 +532,9 @@ function renderTop(){$('courses').innerHTML=Object.entries(COURSES).map(([k,c])=
  document.querySelectorAll('[data-course]').forEach(b=>b.onclick=async()=>{if(b.dataset.course===S.course)return;S.course=b.dataset.course;S.shots=[];S.tap=null;await loadCourse(S.course);render();frameHole()});
  const h=hole();$('holeTitle').textContent='#'+S.hole+(h[3]?' '+h[3]:'');
  const pts=holePts(),teeP=effPoint(0).pos,dElev=elevDeltaFt(teeP,pts[pts.length-1]);
- $('holeMeta').textContent=`Par ${h[0]} · HDCP ${h[1]} · ${h[2]}y plays ${playsLikeYd(h[2],dElev)}y · ${dElev>=0?'+':''}${dElev}ft · ~${tempAt()}°F`;
+ const gpM=greenPoly(),ctrM=gpM?Math.round(distYd(teeP,gpM.center)):h[2];
+ const flags=(h[2]-ctrM>15?' · dogleg: F/C/B straight-line':'')+(rawTeeOffsetM()<-20*YD?' · ⚠ tee approx, card>mapped line':'');
+ $('holeMeta').textContent=`Par ${h[0]} · HDCP ${h[1]} · ${h[2]}y plays ${playsLikeYd(h[2],dElev)}y · ${dElev>=0?'+':''}${dElev}ft · ~${tempAt()}°F${flags}`;
  $('strip').innerHTML=`<span class="par">PAR ${h[0]}</span>`+Array.from({length:18},(_,i)=>`<button class="${i+1===S.hole?'on':''}" data-hole="${i+1}">${i+1}</button>`).join('');
  document.querySelectorAll('[data-hole]').forEach(b=>b.onclick=()=>{S.hole=+b.dataset.hole;S.shots=[];S.tap=null;suggestClub();render();frameHole();
   b.scrollIntoView({inline:'center',block:'nearest'})});
@@ -524,7 +543,8 @@ function renderTop(){$('courses').innerHTML=Object.entries(COURSES).map(([k,c])=
  $('shotbar').innerHTML=`<b>${cl[0]}</b> ${SHOT_TYPES[S.shotType].label} · ${calc.carry}y${ls?` → <span class="surfDot" style="background:${ls.dot}"></span>${ls.name}`:''}<br><span style="opacity:.85">${S.tap?`📍 ${S.tap.distYd}y ${surfaceAt(S.tap.pos).name} · ${S.tap.toGreenYd}y to green · plays ${playsLikeYd(S.tap.distYd,S.tap.elevDeltaFt)}y`:(risk.hits.length?'⚠ clips '+risk.hits.map(x=>HAZ_STYLE[x.type][0]).join(', '):'✓ clears trouble')+' · tap to aim'}</span>`;
 }
 function suggestClub(){const h=hole(),used=S.shots.reduce((a,s)=>a+s.carry,0),rem=h[2]-used,b=bag();
- let bi=0,bd=1e9;b.forEach((cl,i)=>{const c=shotCalc(cl).carry;const d=rem-c<0?(c-rem)*2+40:Math.abs(rem-c-(rem>200?110:0));if(d<bd){bd=d;bi=i}});S.club=bi}
+ const leave=(h[0]===3||rem<=235)?0:110; // par-3 / approach: aim at green, not 110y layup (McDowell #17 suggested LW before)
+ let bi=0,bd=1e9;b.forEach((cl,i)=>{const c=shotCalc(cl).carry;const d=rem-c<0?(c-rem)*2+40:Math.abs(rem-c-leave);if(d<bd){bd=d;bi=i}});S.club=bi}
 function render(){drawOverlay();renderTop();renderDrawer();updateBuildingVisibility();renderLegend()}
 const TABS=['Plan','Hole','Bag','Players','Match','Team'];
 function renderDrawer(){$('tabs').innerHTML=TABS.map(t=>`<button class="${t===S.tab?'on':''}" data-tab="${t}">${t}</button>`).join('');

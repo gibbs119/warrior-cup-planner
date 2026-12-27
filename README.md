@@ -53,3 +53,12 @@ trees are low wide multi-blob canopies.
 - Temps: sample late-Feb Scottsdale normals for 8–9am tees, not a forecast.
 
 Live: https://warrior-cup-planner-joseph-gibbs-projects.vercel.app/
+- 54-hole accuracy audit Dec 27, 2026 (AUDIT-54-HOLES.md): par/HDCP/card
+  totals correct all courses, green alignment all 54, Grayhawk Palo Verde
+  tee walk lands on tee boxes. Fixes: McDowell backward tee extrapolation
+  capped at 15y (was placing tees 36-69y into desert/houses on
+  #1/#6/#9/#11/#15 to force card yardage; F/C/B there is straight-line
+  GPS, flagged in hole meta), tee snap to tee box, par-3 club suggestion
+  aims at green, dogleg F/C/B labeled, Talon #3/#14/#16 hazard windows
+  aligned to mapped bunkers. McDowell #9/#15 card-vs-GHIN conflicts and
+  sparse McDowell bunker mapping remain source gaps, flagged in-app.
