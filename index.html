@@ -1,0 +1,233 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Warrior Cup Planner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#0e1a12;color:#f2f5ef}header{padding:calc(12px + env(safe-area-inset-top)) 16px 8px}h1{font-size:22px;margin:0}.sub{opacity:.75;font-size:13px}
+.bar{display:flex;gap:8px;overflow-x:auto;padding:8px 12px}.chip{flex:0 0 auto;border:1px solid #3a5a42;background:#16281b;color:#fff;border-radius:999px;padding:10px 14px;font-size:15px}.chip.on{background:#d9a441;color:#111;font-weight:700}
+main{padding:0 12px calc(20px + env(safe-area-inset-bottom))}canvas{width:100%;height:52vh;display:block;border-radius:18px;background:linear-gradient(#bfe3f2,#e8d9b0 55%,#c9a86a)}
+.card{background:#16281b;border:1px solid #2c4a34;border-radius:16px;padding:14px;margin-top:12px}label{font-size:13px;opacity:.8}select,input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #3a5a42;background:#0e1a12;color:#fff;font-size:16px;margin:6px 0 10px}
+button.big{width:100%;padding:16px;border:0;border-radius:14px;background:#d9a441;color:#111;font-size:17px;font-weight:800;margin-top:8px}button.ghost{background:#243d2a;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{font-size:28px;font-weight:800}.small{font-size:13px;opacity:.8;line-height:1.45}.note{border-top:1px solid #2c4a34;padding:8px 0}
+input[type=range]{accent-color:#d9a441}.holes{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}.holes button{padding:12px 0;border-radius:10px;border:1px solid #3a5a42;background:#0e1a12;color:#fff}.holes button.on{background:#d9a441;color:#111;font-weight:800}
+
+#focusBar{display:none}body.focus header,body.focus #courses,body.focus #players{display:none}
+body.focus #focusBar{display:flex;gap:8px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;position:sticky;top:0;background:#0e1a12;z-index:5}
+#focusBar button{flex:0 0 auto;padding:14px 16px;border-radius:12px;border:1px solid #3a5a42;background:#243d2a;color:#fff;font-size:16px;font-weight:700;min-height:48px}
+#focusTitle{flex:1;text-align:center;font-weight:800;font-size:17px}
+body.focus canvas{height:62vh}body.focus .holes{display:none}
+#hazards{margin-top:8px}.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lg{font-size:12px;padding:5px 9px;border-radius:999px;border:1px solid #3a5a42}.hz{border-left:4px solid #d9a441;padding:7px 9px;margin-top:7px;background:#0e1a12;border-radius:8px;font-size:14px;line-height:1.4}.hz b{font-size:15px}.hz .clear{color:#ffdf6b;font-weight:800}.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px}.shots button{padding:12px 2px;border-radius:10px;border:1px solid #3a5a42;background:#0e1a12;color:#fff;font-size:14px;min-height:48px}.shots button.on{background:#d9a441;color:#111;font-weight:800}#autoOut{margin-top:10px;line-height:1.5;font-size:15px}#autoOut .rec{background:#0e1a12;border:1px solid #d9a441;border-radius:12px;padding:11px;margin-top:8px}
+</style></head><body>
+<header><h1>🏆 Warrior Cup Planner</h1><div class="sub">Scottsdale Feb 26–28, 2027 · shared team plans & notes · <span id="sync">loading…</span></div></header>
+<div class="bar" id="courses"></div><div class="bar" id="players"></div>
+<div id="focusBar"><button id="backBtn">‹ Course</button><button id="prevBtn">‹ Prev</button><div id="focusTitle"></div><button id="nextBtn">Next ›</button></div>
+<main>
+<canvas id="cv" width="900" height="1100"></canvas>
+<div class="card"><div class="grid"><div><label>Hole</label><div class="stat" id="holeTitle"></div><div class="small" id="holeMeta"></div></div><div><label>Format / conditions</label><div class="small" id="format"></div></div></div>
+<div id="hazards"></div><div class="legend" id="legend"></div><button class="big" id="focusBtn">⛳ Focus this hole</button><div class="holes" id="holes" style="margin-top:12px"></div></div>
+<div class="card"><label>Club</label><select id="club"></select>
+<label>Shot type</label><div class="shots" id="shotTypes"></div>
+<label>Aim (left ↔ right) <span id="aimVal"></span></label><input type="range" id="aim" min="-40" max="40" value="0">
+<div class="grid"><div><label>Carry</label><div class="stat" id="carry"></div></div><div><label>Leaves</label><div class="stat" id="leaves"></div></div></div>
+<div class="small" id="risk"></div>
+<button class="big" id="hit">▶ Hit it — see where it lands</button>
+<button class="big ghost" id="addShot">Add shot to plan</button>
+<button class="big ghost" id="autoBtn">🤖 Auto-plan this hole (hazard-aware)</button>
+<div id="autoOut"></div>
+<div class="small" id="planList" style="margin-top:10px"></div></div>
+<div class="card"><label>Your name (for notes)</label><input id="author" placeholder="e.g. Gibbs">
+<label>Plan / note for this hole</label><textarea id="note" rows="3" placeholder="e.g. 2-iron left-center, wedge in. Don't flirt with water."></textarea>
+<button class="big" id="save">Save & share with team</button>
+<div id="notes"></div></div>
+<div class="card"><div class="small">Course data: secondary-source tables Dec 27, 2026 — verify printed card/GHIN before locking handicaps. McDowell hazard geometry partial. Temps are sample late-Feb Scottsdale normals for 8–9am tees, not a forecast. Gibbs bag = stock yardages; other bags are editable estimates in the Muse planner. Share-code backup:</div>
+<button class="big ghost" id="exportBtn">Copy share code</button><button class="big ghost" id="importBtn">Import share code</button></div>
+</main>
+<script>
+const COURSES={"mcdowell": {"name": "McDowell Mountain", "day": "Fri Feb 26", "tee": "Gold 6,489 \u00b7 70.3/128", "formats": ["Modified Scramble", "Alternate Shot"], "holes": [[4, 3, 397, "", "Downhill green"], [4, 17, 331, "", "Short, downhill"], [3, 15, 196, "", ""], [5, 5, 541, "", "Three-shot most"], [4, 11, 374, "", "Dogleg left, club key"], [4, 13, 337, "", ""], [4, 1, 404, "", "HDCP 1"], [3, 7, 163, "", "Over desert, bail long/right"], [5, 9, 524, "", "Split fairway, uphill; \u26a0 GHIN 510"], [4, 8, 422, "", "Downhill, plays shorter"], [4, 4, 421, "", "Bunker dissects fairway"], [4, 10, 353, "", ""], [5, 14, 498, "", "Bunker left 244-282"], [3, 18, 132, "", "Scoring chance"], [5, 12, 503, "", "\u26a0 GHIN 435"], [4, 16, 310, "", "Almost driveable"], [3, 6, 201, "", "Over water, bail left"], [4, 2, 382, "", "Uphill, waste bunker, OB right"]]}, "raptor": {"name": "Grayhawk Raptor", "day": "Sat Feb 27", "tee": "Palo Verde 6,526 \u00b7 71.7/137", "formats": ["Scramble", "Best Ball"], "holes": [[4, 10, 380, "Toma-A-Hawk", "Favor left"], [4, 16, 360, "Hide-A-Way", "Left-center"], [4, 4, 419, "Kiss 'N Tell", "Favor left"], [5, 2, 530, "Peak-A-Boo", "Dogleg right, layup right"], [3, 14, 180, "Hand Full", "Middle/back"], [4, 12, 334, "Horace Greeley", "Layup vs drive"], [5, 8, 474, "Caddywampus", "Narrowing second"], [3, 18, 156, "Aces & Eights", "Correct tier"], [4, 6, 427, "Tom's Thumb", "Don't cut dogleg"], [4, 9, 359, "Quill Creek", "Creek right, bail left"], [5, 1, 539, "Sunset Grill", "HDCP1 three-shot"], [4, 5, 441, "Mountain Lion", "Crest"], [3, 7, 200, "Brurning Bush", "Uphill, extra club"], [4, 13, 379, "Serenity", "Narrow deep green"], [4, 11, 415, "High Point", "Wash, favor right"], [3, 17, 138, "Wee One", "Crowned, precise"], [4, 15, 301, "Bagger Pass", "Three-tier green"], [5, 3, 494, "Big Sky", "Lake right, layup left-center"]]}, "talon": {"name": "Grayhawk Talon", "day": "Sun Feb 28", "tee": "Palo Verde 6,430 \u00b7 71.4/137", "formats": ["Singles", "Singles"], "holes": [[4, 9, 385, "Farrview", "Tier level"], [4, 13, 309, "Bogle", "Left fairway"], [5, 5, 465, "Three Sisters", "Layup left"], [4, 7, 402, "Ironwood", "\u26a0 older 363"], [3, 17, 133, "Sentinel", "Full carry, middle"], [4, 1, 422, "The Ridge", "HDCP1, bogey fine"], [4, 11, 366, "Flash Flood", "Less driver"], [3, 15, 189, "Desert Burn", "Wash carry, middle"], [5, 3, 507, "Grady's Lair", "Layup wedge"], [4, 4, 422, "Reflection", "Miss left"], [3, 16, 161, "Swinging Bridge", "All carry, club up"], [4, 2, 405, "Double Cross", "Two wash carries, left-center"], [4, 14, 277, "Heaven or Hell", "Iron layup %"], [5, 10, 519, "Phantom Point", "Birdie chance"], [4, 8, 419, "North Rim", "Right dead, left-center"], [4, 12, 383, "Deception", "Middle bunker"], [3, 18, 114, "Devil's Drink", "Island, no bailout, center"], [5, 6, 552, "Five Falls", "Three-shot, layup right of water"]]}}, PLAYERS=[["doby", "Doby", 12, "Doby"], ["cobra", "Cobra (Stevie)", 23, "Doby"], ["gibbs", "Gibbs (Joe)", 17, "Doby"], ["erm", "Erm", 32, "Doby"], ["schmidt", "Schmidt (Ryan)", 10, "Schmidt"], ["dief", "Dief", 15, "Schmidt"], ["kev", "Kev", 20, "Schmidt"], ["geoff", "Geoff", 26, "Schmidt"]], GIBBS=[["Driver", 285, 24, -11], ["3 Wood", 260, 64, 3], ["2 Iron", 235, 32, 0], ["4 Iron", 224, 30, 0], ["5 Iron", 215, 28, 0], ["6 Iron", 201, 26, 0], ["7 Iron", 190, 24, 0], ["8 Iron", 173, 22, 0], ["9 Iron", 160, 20, 0], ["PW", 144, 18, 0], ["GW", 127, 16, 0], ["SW", 105, 14, 0], ["LW", 85, 12, 0]], EST=[["Driver", 266, 28, 0], ["3 Wood", 249, 32, 0], ["5 Wood", 232, 30, 0], ["4 Hybrid", 218, 28, 0], ["5 Iron", 213, 26, 0], ["6 Iron", 200, 24, 0], ["7 Iron", 186, 22, 0], ["8 Iron", 185, 20, 0], ["9 Iron", 165, 18, 0], ["PW", 150, 16, 0], ["GW", 132, 14, 0], ["SW", 112, 12, 0], ["LW", 92, 10, 0]];
+const TEMPS=[[7,48],[8,52],[9,56],[10,60],[11,64],[12,67],[13,69],[14,70]];
+
+// ---- Hazard model: only sourced/strategy-note hazards get positions.
+// side: -1 left, 0 across/center, 1 right. from/to = yards from tee along hole (approx where noted).
+// sev: 1 bunker/desert recovery, 2 wash/trees/blocked, 3 water/OB/dead.
+const HAZ={
+mcdowell:{5:[["blocked",-1,250,300,"Dogleg left — line blocked if you chase the corner",2]],8:[["desert",0,90,150,"Desert carry to green — bail long/right",2]],9:[["bunker",-1,220,280,"Split fairway — aggressive line just inside left bunker; safe right",1],["blocked",-1,280,340,"Dogleg left ~90° — second shot line can be blocked",2]],11:[["bunker",0,230,300,"Huge bunker dissects fairway — left is tighter, better angle",1]],13:[["bunker",-1,244,282,"Fairway bunker left 244–282 from Gold (sourced)",1]],16:[["bunker",0,270,310,"Almost driveable — trouble guards the green",1]],17:[["water",1,150,205,"Over water, lake right — bail left, no bunker there",3]],18:[["bunker",0,220,290,"Waste bunker mid-fairway, angled",1],["ob",1,180,382,"OB range right / houses left",3]]},
+raptor:{4:[["blocked",1,260,330,"Dogleg right — don't cut the corner blind",2]],6:[["bunker",0,290,334,"Layup vs drive — green guarded",1]],9:[["blocked",1,280,360,"Dogleg — don't cut it",2]],10:[["water",1,240,340,"Quill Creek right/across — wide left bailout",3]],15:[["wash",-1,240,330,"Wash — favor right",2]],18:[["water",1,300,470,"Lake right — layup left-center",3]]},
+talon:{3:[["bunker",1,330,430,"Three Sisters bunkers short-right swallow — layup/miss left",1]],5:[["bunker",0,95,133,"Massive front bunker, full carry; pot bunker behind",1]],6:[["desert",-1,260,400,"Ridge left shoves balls left — bogey is fine (HDCP 1)",2]],7:[["blocked",1,250,330,"Right-angle dogleg — less driver",2]],8:[["wash",0,120,175,"Wash carry — middle of green",2]],9:[["trees",0,300,380,"Tree centerline + rail-tie bunker right wraps green",2]],10:[["desert",1,280,422,"Canyon right — miss left",3]],11:[["water",0,0,130,"Island tee, all carry ~130 min to clear — club up, center",3]],12:[["wash",0,180,260,"Two wash carries — left-center",2],["desert",1,220,405,"Right canyon is dead",3]],13:[["desert",1,200,277,"Drivable dogleg right, canyon + 8 bunkers, swale 30 short — iron is the % play",3]],14:[["bunker",0,430,500,"Cross-bunkers on approach — bowl green, birdie chance",1]],15:[["desert",1,150,419,"Right is dead the whole way — left-center only",3]],16:[["bunker",0,340,383,"Middle bunker — two-tier green, backstop for front pin",1]],17:[["water",0,0,100,"Island green, water all around, no bailout — center, wedge",3]],18:[["bunker",1,300,390,"Dogleg right, 3 corner bunkers",1],["water",-1,430,540,"Ponds left of green if going in two — layup right of water",3]]}};
+const HAZ_STYLE={water:["💧 Water","#4a90c2"],bunker:["🏖 Bunker","#e6d7ae"],wash:["🌵 Wash","#b98d55"],desert:["🏜 Desert/canyon","#c97b3f"],trees:["🌲 Trees","#3f7d38"],blocked:["🚧 Blocked line","#e08a3c"],ob:["⛔ OB","#d33"]};
+function hazards(){return HAZ[S.course][S.hole]||[]}
+// Shot types: carry multiplier, dispersion multiplier, bias shift (yd), apex factor, rollout yd
+const SHOT_TYPES={stock:{label:"Stock",carry:1,disp:1,bias:0,apex:1,roll:12},draw:{label:"Draw ↩",carry:1.0,disp:1.1,bias:-12,apex:.85,roll:18},fade:{label:"Fade ↪",carry:.97,disp:.9,bias:12,apex:1.05,roll:8},punch:{label:"Punch",carry:.82,disp:.75,bias:0,apex:.35,roll:22},high:{label:"High",carry:.95,disp:1.05,bias:0,apex:1.35,roll:4},low:{label:"Low",carry:.96,disp:.9,bias:0,apex:.6,roll:16},layup:{label:"Layup",carry:.78,disp:.7,bias:0,apex:.9,roll:6},go:{label:"Go for it",carry:1.05,disp:1.3,bias:0,apex:1.1,roll:14}};
+function shotCalc(cl,type,aim){
+ const st=SHOT_TYPES[type||S.shotType];
+ const carry=Math.round(playsLike(cl[1])*st.carry);
+ const disp=Math.round(cl[2]*st.disp);
+ const bias=(cl[3]||0)+st.bias;
+ const landX=(aim!==undefined?aim:S.aim)+bias; // yards left(-)/right(+) of centerline
+ return {carry,disp,bias,landX,apex:st.apex,roll:st.roll,total:carry+st.roll};
+}
+// Risk: sample dispersion ellipse points vs hazard zones (in hole coordinates).
+function hazardRisk(calc,used){
+ const h=hole();let worst=0,hits=[];
+ const landAlong=used+calc.carry;
+ for(const hz of hazards()){
+  const [type,side,from,to,label,sev]=hz;
+  // lateral span of hazard in yards from centerline
+  const span=side===0?[-45,45]:side<0?[-70,-8]:[8,70];
+  let overlap=0,n=0;
+  for(let i=0;i<24;i++){
+   const a=i/24*Math.PI*2, r=(i%3)/2; // rings
+   const px=calc.landX+Math.cos(a)*r*calc.disp/2;
+   const py=landAlong+Math.sin(a)*r*calc.disp*.45;
+   n++; if(py>=from&&py<=to&&px>=span[0]&&px<=span[1])overlap++;
+  }
+  const frac=overlap/n;
+  if(frac>0){const score=frac*sev;hits.push({type,label,sev,frac});worst=Math.max(worst,score)}
+  // forced carry check: hazard across the line short of landing
+  if(side===0&&used<from&&landAlong>from&&landAlong<to+15){hits.push({type,label:label+" (carry not cleared)",sev,frac:.5});worst=Math.max(worst,sev*.7)}
+ }
+ return {score:worst,hits,landAlong};
+}
+function clearNumbers(){
+ const used=S.shots.reduce((a,s)=>a+s.carry,0);
+ return hazards().map(hz=>{
+  const [type,side,from,to,label,sev]=hz;
+  const toReach=from-used, toClear=to-used;
+  let txt="";
+  if(toClear<=0)txt="behind you ✓";
+  else if(toReach>0)txt=`reach ${toReach}y · clear ${toClear}y from here`;
+  else txt=`you're in its window — clear ${toClear}y`;
+  return {...{type,side,from,to,label,sev},txt};
+ });
+}
+function autoPlan(){
+ const h=hole(),b=bag();let used=0,seq=[],guard=0;
+ while(h[2]-used>25&&guard++<6){
+  const rem=h[2]-used;let best=null;
+  b.forEach((cl,ci)=>{for(const type of Object.keys(SHOT_TYPES)){for(const aim of[-30,-20,-10,0,10,20,30]){
+   const calc=shotCalc(cl,type,aim);
+   if(calc.carry<40)continue;
+   const leaves=rem-calc.carry;
+   if(leaves<-25)continue; // don't blow it through
+   const risk=hazardRisk(calc,used);
+   // score: progress + ideal leave (full wedge 85-145 or on green) - hazard penalty - dispersion
+   let score=calc.carry*.6;
+   if(Math.abs(leaves)<=15)score+=160; else if(leaves>=80&&leaves<=150)score+=70; else if(leaves>0&&leaves<60)score-=40;
+   score-=risk.score*260; score-=calc.disp*1.6; score-=Math.max(0,Math.abs(calc.landX)-22)*5+Math.abs(calc.landX)*.6+Math.abs(aim)*.2; if(ci<2&&used>0&&rem<320)score-=70; if(ci===0&&rem<300)score-=45;
+   if(type==='go')score-=25; if(type==='stock')score+=12; if(type==='layup'&&rem>220)score+=15;
+   if(!best||score>best.score)best={score,ci,club:cl[0],type,aim,calc,risk,leaves:Math.max(0,leaves)};
+  }}});
+  if(!best)break;
+  seq.push(best);used+=best.calc.carry;
+  if(best.leaves<=15)break;
+ }
+ return seq;
+}
+
+let S={shotType:'stock',course:'talon',player:'gibbs',hole:17,club:0,aim:0,shots:[],shared:{plans:{},notes:[],bags:{}},land:null,anim:0};
+const $=id=>document.getElementById(id);
+function bag(){return S.shared.bags[S.player]||(S.player==='gibbs'?GIBBS:EST)}
+function hole(){return COURSES[S.course].holes[S.hole-1]}
+function tempAt(){const h=8.5+(S.hole-1)*0.23;let t=TEMPS[0][1];for(const [hh,tt] of TEMPS)if(h>=hh)t=tt;return Math.round(t)}
+function playsLike(c){return Math.round(c*(1+(70-tempAt())*0.0015))}
+function key(){return S.course+':'+S.hole+':'+S.player}
+function renderBars(){
+ $('courses').innerHTML=Object.entries(COURSES).map(([k,c])=>`<button class="chip ${k===S.course?'on':''}" onclick="S.course='${k}';S.shots=[];S.land=null;render()">${c.day} · ${c.name}</button>`).join('');
+ $('players').innerHTML=PLAYERS.map(p=>`<button class="chip ${p[0]===S.player?'on':''}" onclick="S.player='${p[0]}';S.club=0;render()">${p[1]} · ${p[2]}</button>`).join('');
+ $('holes').innerHTML=Array.from({length:18},(_,i)=>`<button class="${i+1===S.hole?'on':''}" onclick="S.hole=${i+1};S.shots=[];S.land=null;document.body.classList.add('focus');render();window.scrollTo(0,0)">${i+1}</button>`).join('');
+}
+function render(){
+ renderBars();const c=COURSES[S.course],h=hole(),b=bag();
+ $('club').innerHTML=b.map((x,i)=>`<option value="${i}" ${i===S.club?'selected':''}>${x[0]} — ${x[1]}y</option>`).join('');
+ $('holeTitle').textContent='#'+S.hole+(h[3]?' '+h[3]:'');
+ $('holeMeta').textContent=`Par ${h[0]} · HDCP ${h[1]} · ${h[2]}y · ${c.tee}. ${h[4]}`;
+ $('format').innerHTML=`${S.hole<=9?c.formats[0]:c.formats[1]}<br>Sample temp ~${tempAt()}°F (8–9am tee)<br>Player: ${PLAYERS.find(p=>p[0]===S.player)[1]}`;
+ const cl=b[S.club],used=S.shots.reduce((a,s)=>a+s.carry,0),rem=Math.max(0,h[2]-used);
+ const calc=shotCalc(cl),risk=hazardRisk(calc,used);
+ $('carry').textContent=calc.carry+'y';$('leaves').textContent=Math.max(0,rem-calc.carry)+'y';
+ $('risk').innerHTML=`${SHOT_TYPES[S.shotType].label} ${cl[0]}: carry ${calc.carry}y, total ~${calc.total}y, dispersion ±${Math.round(calc.disp/2)}y${calc.bias?`, bias ${calc.bias}y`:''}. Shot ${S.shots.length+1} from ${rem}y out.`+
+  (risk.hits.length?`<br>⚠ <b>Dispersion overlaps:</b> ${risk.hits.map(x=>HAZ_STYLE[x.type][0]+' ('+Math.round(x.frac*100)+'% of pattern)').join(', ')} — aim away, club down, or change shape.`:'<br>✓ Dispersion pattern clears sourced trouble.')+
+  (cl[2]>=50?'<br>⚠ Two-way miss club — give it room both sides.':'');
+ $('planList').innerHTML=S.shots.length?S.shots.map((s,i)=>`${i+1}. ${s.club} ${s.type?SHOT_TYPES[s.type].label+' ':''}${s.carry}y${s.aim?` aim ${s.aim<0?Math.abs(s.aim)+'L':s.aim+'R'}`:''} → leaves ${s.leaves}y`).join('<br>'):'No shots in plan yet.';
+ const notes=S.shared.notes.filter(n=>n.course===S.course&&n.hole===S.hole);
+ $('notes').innerHTML=notes.map(n=>`<div class="note"><b>${n.author}</b> <span class="small">${new Date(n.at).toLocaleString()}</span><br>${n.text.replace(/</g,'&lt;')}</div>`).join('')||'<div class="small" style="margin-top:8px">No team notes on this hole yet.</div>';
+ $('focusTitle').textContent=c.name+' · Hole '+S.hole;
+ const hz=clearNumbers();
+ $('hazards').innerHTML='<b>⚠ Trouble on this hole</b>'+(S.course==='mcdowell'?' <span class="small">(McDowell geometry partial — only sourced hazards shown)</span>':'')+
+  (hz.length?hz.map(z=>`<div class="hz" style="border-color:${HAZ_STYLE[z.type][1]}"><b>${HAZ_STYLE[z.type][0]}${z.side<0?' · left':z.side>0?' · right':' · across'}</b> — ${z.label}<br><span class="clear">${z.txt}</span></div>`).join(''):'<div class="hz">No specific hazard sourced for this hole — desert margins both sides still bite. Verify on card.</div>')+
+  '<div class="small" style="margin-top:6px"><b>Strategy:</b> '+(h[4]||'—')+' · '+h[2]+'y · Par '+h[0]+' · HDCP '+h[1]+'</div>';
+ $('legend').innerHTML=Object.values(HAZ_STYLE).map(v=>`<span class="lg" style="border-color:${v[1]}">${v[0]}</span>`).join('')+'<span class="lg">red ellipse = dispersion</span>';
+ $('shotTypes').innerHTML=Object.entries(SHOT_TYPES).map(([k,v])=>`<button class="${k===S.shotType?'on':''}" onclick="S.shotType='${k}';render()">${v.label}</button>`).join('');
+ $('aimVal').textContent=S.aim===0?'(center)':S.aim<0?`(${Math.abs(S.aim)}y left)`:`(${S.aim}y right)`;
+ draw(1);
+}
+function draw(t){
+ const cv=$('cv'),x=cv.getContext('2d'),W=cv.width,H=cv.height,h=hole(),cl=bag()[S.club];
+ x.clearRect(0,0,W,H);const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#a8d8f0');sky.addColorStop(.45,'#e8d9b0');sky.addColorStop(1,'#b98d55');x.fillStyle=sky;x.fillRect(0,0,W,H);
+ // desert + fairway corridor perspective
+ x.fillStyle='#c9a86a';x.fillRect(0,H*.35,W,H*.65);
+ x.fillStyle='#7fae5a';x.beginPath();x.moveTo(W*.42,H*.38);x.quadraticCurveTo(W*.38,H*.65,W*.30,H);x.lineTo(W*.72,H);x.quadraticCurveTo(W*.62,H*.65,W*.58,H*.38);x.closePath();x.fill();
+ x.fillStyle='#9ccb72';x.beginPath();x.ellipse(W/2,H*.36,W*.13,H*.045,0,0,7);x.fill(); // green
+ // desert trouble margins both sides
+ x.fillStyle='rgba(160,90,40,.35)';x.fillRect(0,H*.35,W*.20,H*.65);x.fillRect(W*.80,H*.35,W*.20,H*.65);
+ x.fillStyle='rgba(0,0,0,.55)';x.font='bold 22px system-ui';x.fillText('🏜 desert',18,H*.60);x.fillText('desert 🏜',W-150,H*.60);
+ // sourced hazard zones (position along hole from tee; schematic, not survey)
+ const yOf=d=>H*.96-(d/h[2])*H*.60;
+ for(const [type,side,from,to,label,sev] of hazards()){
+  const y1=yOf(to),y2=yOf(from),hh=Math.max(26,y2-y1);
+  const zx=side<0?W*.16:side>0?W*.58:W*.24, zw=side===0?W*.52:W*.26;
+  x.fillStyle=HAZ_STYLE[type][1]+'cc';x.strokeStyle=sev>=3?'#d33':'rgba(0,0,0,.4)';x.lineWidth=sev>=3?5:2;
+  x.beginPath();x.ellipse(zx+zw/2,(y1+y2)/2,zw/2,hh/2,0,0,7);x.fill();x.stroke();
+  x.fillStyle='rgba(0,0,0,.78)';x.font='bold 23px system-ui';
+  const tag=HAZ_STYLE[type][0]+' '+from+'–'+to+'y';
+  x.fillText(tag,Math.max(10,Math.min(W-330,zx)),Math.max(H*.40,y1-8));
+ }
+ if(S.course==='talon'&&S.hole===17){x.fillStyle='#9ccb72';x.beginPath();x.ellipse(W/2,H*.36,W*.11,H*.04,0,0,7);x.fill()}
+ x.fillStyle='#fff';x.fillRect(W/2-2,H*.30,4,H*.06);x.fillStyle='#d33';x.beginPath();x.moveTo(W/2+2,H*.30);x.lineTo(W/2+34,H*.315);x.lineTo(W/2+2,H*.33);x.fill();
+ // yardage arcs
+ x.strokeStyle='rgba(255,255,255,.55)';x.fillStyle='rgba(0,0,0,.65)';x.font='26px system-ui';
+ for(const d of [100,150,200,250]){const y=H*.36+(d/h[2])*H*.60;if(y<H*.98){x.beginPath();x.moveTo(W*.18,y);x.lineTo(W*.82,y);x.stroke();x.fillText(d+'y',W*.83,y)}}
+ // tee + shot
+ const used=S.shots.reduce((a,s)=>a+s.carry,0),startFrac=Math.min(.95,used/h[2]);
+ const sx=W/2,sy=H*.36+ (1-startFrac)*H*.60;
+ const calc=shotCalc(cl);const carryFrac=Math.min(1,calc.carry/h[2]);
+ const lx=W/2+calc.landX*4,ly=Math.max(H*.34,sy-carryFrac*H*.60);
+ x.fillStyle='#fff';x.beginPath();x.arc(sx,sy,10,0,7);x.fill();
+ if(t>0){const px=sx+(lx-sx)*t+Math.sin(t*Math.PI)*(calc.bias*-2.2),py=sy+(ly-sy)*t-Math.sin(t*Math.PI)*H*.22*calc.apex;
+  x.strokeStyle='#ffdf6b';x.lineWidth=6;x.beginPath();for(let i=0;i<=40*t;i++){const u=i/40,ax=sx+(lx-sx)*u+Math.sin(u*Math.PI)*(calc.bias*-2.2),ay=sy+(ly-sy)*u-Math.sin(u*Math.PI)*H*.22*calc.apex;i?x.lineTo(ax,ay):x.moveTo(ax,ay)}x.stroke();
+  x.fillStyle='#fff';x.beginPath();x.arc(px,py,11,0,7);x.fill();
+  if(t>=1){x.strokeStyle='rgba(255,80,80,.9)';x.lineWidth=4;x.beginPath();x.ellipse(lx,ly,calc.disp*1.6,calc.disp*.55,0,0,7);x.stroke();x.fillStyle='#d33';x.beginPath();x.arc(lx,ly,12,0,7);x.fill();
+   x.fillStyle='rgba(0,0,0,.7)';x.font='bold 30px system-ui';x.fillText('lands ~'+calc.carry+'y',Math.min(W-260,lx+20),ly-24)}}
+ x.fillStyle='rgba(0,0,0,.65)';x.font='bold 30px system-ui';x.fillText(COURSES[S.course].name+' #'+S.hole+' · '+h[2]+'y',24,44);
+}
+$('club').onchange=e=>{S.club=+e.target.value;render()};
+$('aim').oninput=e=>{S.aim=+e.target.value;$('aimVal').textContent=S.aim===0?'(center)':S.aim<0?`(${Math.abs(S.aim)}y left)`:`(${S.aim}y right)`;draw(1)};
+$('hit').onclick=()=>{let t=0;const step=()=>{t+=.025;draw(Math.min(1,t));if(t<1)requestAnimationFrame(step)};step()};
+$('addShot').onclick=()=>{const h=hole(),cl=bag()[S.club],used=S.shots.reduce((a,s)=>a+s.carry,0),calc=shotCalc(cl);S.shots.push({club:cl[0],type:S.shotType,aim:S.aim,carry:calc.carry,leaves:Math.max(0,h[2]-used-calc.carry)});render();$('hit').click()};
+$('autoBtn').onclick=()=>{
+ const seq=autoPlan(),h=hole();
+ if(!seq.length){$('autoOut').innerHTML='No safe plan found — check bag.';return}
+ $('autoOut').innerHTML='<b>🤖 Hazard-aware auto-plan</b> (scores every club × shape × aim; penalizes dispersion overlapping trouble):'+
+  seq.map((s,i)=>`<div class="rec"><b>${i+1}. ${s.club} — ${SHOT_TYPES[s.type].label}</b>, aim ${s.aim===0?'center':s.aim<0?Math.abs(s.aim)+'y left':s.aim+'y right'} · carry ${s.calc.carry}y → leaves ${s.leaves}y<br><span class="small">${s.risk.hits.length?'⚠ Pattern clips: '+s.risk.hits.map(x=>HAZ_STYLE[x.type][0]).join(', ')+' — best available tradeoff.':'✓ Pattern clears sourced trouble.'} Dispersion ±${Math.round(s.calc.disp/2)}y${s.calc.bias?', bias '+s.calc.bias+'y':''}.</span></div>`).join('')+
+  '<button class="big" id="applyAuto">Use this plan</button>';
+ $('applyAuto').onclick=()=>{S.shots=seq.map(s=>({club:s.club,type:s.type,aim:s.aim,carry:s.calc.carry,leaves:s.leaves}));S.club=seq[0].ci;S.shotType=seq[0].type;S.aim=seq[0].aim;$('aim').value=S.aim;render();$('hit').click();window.scrollTo(0,0)};
+};
+async function loadShared(){
+ try{const r=await fetch('/api/shared');if(!r.ok)throw 0;S.shared=await r.json();$('sync').textContent='shared sync on ✓'}
+ catch(e){S.shared=JSON.parse(localStorage.getItem('wc-shared')||'{"plans":{},"notes":[],"bags":{}}');$('sync').textContent='offline/local mode'}
+ render();
+}
+$('save').onclick=async()=>{
+ const author=$('author').value.trim()||PLAYERS.find(p=>p[0]===S.player)[1],text=$('note').value.trim();
+ S.shared.plans[key()]={shots:S.shots,author,at:Date.now()};
+ if(text)S.shared.notes.push({course:S.course,hole:S.hole,player:S.player,author,text,at:Date.now()});
+ localStorage.setItem('wc-shared',JSON.stringify(S.shared));
+ try{const r=await fetch('/api/shared',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(S.shared)});$('sync').textContent=r.ok?'shared sync on ✓ saved':'local only (server not ready)'}
+ catch(e){$('sync').textContent='local only'}
+ $('note').value='';render();
+};
+$('exportBtn').onclick=async()=>{await navigator.clipboard.writeText(btoa(unescape(encodeURIComponent(JSON.stringify(S.shared)))));alert('Share code copied')};
+$('importBtn').onclick=()=>{const c=prompt('Paste share code');if(c){S.shared=JSON.parse(decodeURIComponent(escape(atob(c))));localStorage.setItem('wc-shared',JSON.stringify(S.shared));render()}};
+
+$('focusBtn').onclick=()=>{document.body.classList.add('focus');render();window.scrollTo(0,0)};
+$('backBtn').onclick=()=>{document.body.classList.remove('focus');render();window.scrollTo(0,0)};
+function stepHole(d){S.hole=Math.min(18,Math.max(1,S.hole+d));S.shots=[];S.land=null;render();window.scrollTo(0,0)}
+$('prevBtn').onclick=()=>stepHole(-1);$('nextBtn').onclick=()=>stepHole(1);
+loadShared();
+</script></body></html>
