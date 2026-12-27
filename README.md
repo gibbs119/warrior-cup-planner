@@ -7,15 +7,31 @@ Full-screen satellite hole view (Blue Tees-style layout): real aerial imagery
 draped over USGS 3DEP lidar DEM terrain in Three.js, big front/center/back
 yardage bar, hole strip, shot line with club chips, hazard outlines,
 shot types, hazard-aware auto-plan, player profiles/bags, match context,
-shared team plans/notes (Vercel Blob via /api/shared).
+shared team plans/notes (Vercel Blob via /api/shared). Tap the map for a
+marker with distance / to-green / elevation / plays-like readout.
 
 ## Data & attribution
 - Imagery: USGS Imagery basemap (NAIP-based, public domain), clipped per course,
   color-enhanced (dehaze/contrast/sharpen + OSM-polygon-guided turf/water/sand
   grade, original luminance texture preserved — no features added or moved).
   Reproduce with tools/enhance_imagery.py.
-- Elevation: USGS 3DEP lidar DEM (public domain), encoded heightmaps in assets/*.b64
-  (base64 so the repo stays text-only), vertical exaggeration ×1.4 in-app.
+- Elevation: USGS 3DEP **1 m lidar DEM** tiles AZ_MaricopaPinal_2020_B20
+  (x41/x42, y372/y373; public domain, NAVD88 m), window-read from S3 and
+  reprojected to ~1.0–1.3 m/px course clips in assets/*-dem.png.b64
+  (base64 so the repo stays text-only). Reproduce with tools/fetch_dem.py
+  (requires rasterio). Vertical exaggeration ×1.4 is display-only;
+  elevation deltas and plays-like yardages use true feet.
+  - Audit Dec 27, 2026: previous DEM (ImageServer export, ~2–2.6 m/px)
+    disagreed with USGS EPQS point queries by MAE 4.8 ft, max 10.9 ft
+    (18 tee/green points). After the 1 m tile rebuild: **MAE 0.07 ft,
+    max 0.23 ft**, tee→green deltas within 0.2 ft of EPQS. Note this
+    corrected some deltas materially (e.g. Talon #17 tee→green +1 ft,
+    not +16 ft).
+- 3D objects (approximated dressing, not survey): trees/shrubs/cacti detected
+  from dark-green aerial pixels outside OSM turf; buildings + cart paths from
+  OpenStreetMap footprints/lines; rocks scattered on steep DEM slopes.
+  Instanced meshes with shadows; toggle in Plan drawer.
+  Reproduce with tools/build_objects.py (needs work/*-osm.json Overpass pulls).
 - Hole/green/bunker geometry: © OpenStreetMap contributors (ODbL).
 - Yardages/ratings: secondary-source card tables Dec 27, 2026 — verify printed card/GHIN.
 - Temps: sample late-Feb Scottsdale normals for 8–9am tees, not a forecast.
