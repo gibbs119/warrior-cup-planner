@@ -3,8 +3,17 @@
 Team shot-planning for Warrior Cup Scottsdale Feb 26–28, 2027.
 McDowell Mountain (Fri) · Grayhawk Raptor (Sat) · Grayhawk Talon (Sun).
 
-Full-screen satellite hole view (Blue Tees-style layout): real aerial imagery
-draped over USGS 3DEP lidar DEM terrain in Three.js, big front/center/back
+Full-screen hole view (Blue Tees-style layout) with three view modes on the
+same USGS 3DEP lidar DEM terrain in Three.js: **Satellite** (real aerial
+imagery), **3D Clean** (stylized smooth desert, striped fairways, mesquite/
+saguaro vegetation, paths/bunkers/water from OSM surfaces), and **Heat**
+(lidar elevation ramp with 10 ft contours + surface outlines). Mode persists
+per device. **True Distance** panel breaks center yardage into wind
+(direction + head/tail part vs shot bearing), elevation (lidar Δft/3),
+humidity, green slope (last-35y rise), and temperature adjustments with
+editable conditions (sample late-Feb Scottsdale defaults: hole temp from
+8–9am tee curve, 5 mph NW, 30% humidity); the same conditions adjust club
+carries, and the panel shows its formulas. big front/center/back
 yardage bar, hole strip, shot line with club chips, crisp surface overlay (fairway mowing stripes /
 rough / green+fringe / tee / bunker / water / cart paths, OSM polygons
 draped on terrain, legend + hazard/OB dashed lines, surface readout at

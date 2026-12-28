@@ -20,6 +20,25 @@
 #mapTools{position:fixed;right:10px;top:calc(118px + env(safe-area-inset-top));z-index:11;display:flex;flex-direction:column;gap:7px}
 #mapTools button{width:44px;height:44px;border-radius:13px;color:#fff;font-size:19px}
 #mapTools button.on{background:#1d6fe0}
+#modeSeg{position:fixed;left:10px;top:calc(66px + env(safe-area-inset-top));z-index:11}
+#modeSeg button{padding:8px 11px;font-size:13px;min-height:38px}
+#trueBtn{position:fixed;right:12px;bottom:calc(228px + env(safe-area-inset-bottom));z-index:13;border:0;border-radius:999px;background:#1d6fe0;color:#fff;font-weight:800;font-size:14px;padding:12px 16px;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+#trueBtn.on{background:#fff;color:#123}
+#truePanel{position:fixed;left:10px;right:10px;bottom:calc(164px + env(safe-area-inset-bottom));z-index:12;border-radius:20px;background:rgba(8,14,18,.96);border:1px solid rgba(255,255,255,.18);padding:10px;display:none;max-height:52dvh;overflow-y:auto;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+#truePanel.open{display:block}
+body.trueOpen #shotbar,body.trueOpen #planFab{display:none}
+.tdHead{background:linear-gradient(180deg,#2b6fe3,#174ea6);border-radius:14px;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.tdHead .t{font-weight:800;letter-spacing:1px;flex:1}.tdHead .n{font-size:30px;font-weight:800;line-height:1;text-align:center}
+.tdHead .l{font-size:10px;font-weight:700;letter-spacing:1.5px;opacity:.9;text-align:center}
+.tdGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+.tdCard{background:#1b2620;border-radius:12px;padding:8px 11px;display:flex;align-items:center;gap:9px;min-height:52px}
+.tdCard .ic{width:34px;height:34px;border-radius:50%;background:#33463a;display:grid;place-items:center;font-size:16px;flex:0 0 auto}
+.tdCard .ic.red{background:#c92a20}.tdCard .v{margin-left:auto;text-align:right;font-size:19px;font-weight:800;line-height:1.05}
+.tdCard .v small{display:block;font-size:10px;letter-spacing:1.2px;opacity:.75;font-weight:700}
+.tdCard .lab{font-size:12.5px;font-weight:700;letter-spacing:.4px}
+.tdEdit{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
+.tdEdit label{font-size:10.5px;letter-spacing:.6px}
+.tdEdit input,.tdEdit select{padding:8px 6px;font-size:14px;margin:3px 0 0;text-align:center}
 #legend{position:fixed;right:10px;top:calc(222px + env(safe-area-inset-top));z-index:11;border-radius:14px;padding:9px 11px;font-size:11.5px;line-height:1.65;display:none;width:248px}
 #legend.open{display:block}
 #legend .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
@@ -69,6 +88,11 @@ button.ghost{background:#243d2a;color:#fff}
  <div class="seg glass" id="courses"></div>
  <div id="holeChip" class="glass"><b id="holeTitle">—</b><div id="holeMeta">—</div></div>
 </div>
+<div id="modeSeg" class="seg glass">
+ <button data-mode="satellite">Satellite</button><button data-mode="clean">3D Clean</button><button data-mode="heat">Heat</button>
+</div>
+<button id="trueBtn">◎ True Distance</button>
+<div id="truePanel"></div>
 <div id="mapTools"><button id="surfBtn" class="glass on" title="Surface overlay">▦</button><button id="legendBtn" class="glass" title="Legend & hazard labels">ⓘ</button></div>
 <div id="legend" class="glass"></div>
 <div id="shotbar" class="glass"></div>
@@ -80,7 +104,7 @@ button.ghost{background:#243d2a;color:#fff}
 <div id="drawer"><div class="grab"></div>
  <div class="tabs" id="tabs"></div>
  <div id="tabBody"></div>
- <div class="small" style="margin-top:14px">Imagery: Esri World Imagery (Esri, Maxar, Earthstar Geographics), single-export clips color-enhanced for turf contrast (geometry unchanged). Elevation: USGS 3DEP 1m lidar DEM (AZ Maricopa/Pinal 2020, public domain; ~1.0–1.3m/px clips), vertical ×1.4 display-only — elevation & plays-like use true feet. Trees/shrubs/cacti detected from aerial, buildings/paths © OSM, rocks slope-scattered: approximated dressing. Surface overlay (fairway/rough/green/tee/bunker/water) from OSM polygons © OpenStreetMap contributors (ODbL), draped on lidar terrain; McDowell rough fringe + sparse bunkers approximated from hole corridors/imagery and labeled. Hole geometry © OSM (ODbL). Yardages: secondary-source card tables Dec 27 2026 — verify printed card/GHIN. Temps sample late-Feb normals, not forecast. <span id="sync"></span></div>
+ <div class="small" style="margin-top:14px">Imagery: Esri World Imagery (Esri, Maxar, Earthstar Geographics), single-export clips color-enhanced for turf contrast (geometry unchanged). Elevation: USGS 3DEP 1m lidar DEM (AZ Maricopa/Pinal 2020, public domain; ~1.0–1.3m/px clips), vertical ×1.4 display-only — elevation & plays-like use true feet. Trees/shrubs/cacti detected from aerial, buildings/paths © OSM, rocks slope-scattered: approximated dressing. Surface overlay (fairway/rough/green/tee/bunker/water) from OSM polygons © OpenStreetMap contributors (ODbL), draped on lidar terrain; McDowell rough fringe + sparse bunkers approximated from hole corridors/imagery and labeled. Hole geometry © OSM (ODbL). Yardages: secondary-source card tables Dec 27 2026 — verify printed card/GHIN. View modes: Satellite / 3D Clean (stylized surfaces + desert vegetation) / Heat (lidar elevation, 10ft contours) — same lidar terrain underneath. True Distance conditions sample late-Feb normals (temp/wind/humidity editable), not forecast. <span id="sync"></span></div>
  <button class="big ghost" id="closeDrawer">Close</button>
 </div>
 
@@ -100,14 +124,41 @@ raptor:{4:[["blocked",1,260,330,"Dogleg right — don't cut corner blind",2]],6:
 talon:{3:[["bunker",1,400,465,"Three Sisters bunkers short-right of green (mapped 437-455) — layup/miss left",1]],5:[["bunker",0,95,133,"Massive front bunker, full carry; pot behind",1]],6:[["desert",-1,260,400,"Ridge left shoves balls left — bogey fine",2]],7:[["blocked",1,250,330,"Right-angle dogleg — less driver",2]],8:[["wash",0,120,175,"Wash carry — middle",2]],9:[["trees",0,300,380,"Tree centerline + rail-tie bunker right",2]],10:[["desert",1,280,422,"Canyon right — miss left",3]],11:[["water",0,0,130,"Island tee, all carry ~130 — club up, center",3]],12:[["wash",0,180,260,"Two wash carries — left-center",2],["desert",1,220,405,"Right canyon dead",3]],13:[["desert",1,200,277,"Drivable dogleg right, canyon + 8 bunkers — iron %",3]],14:[["bunker",0,430,520,"Cross-bunkers approach (mapped 434-519) — bowl green",1]],15:[["desert",1,150,419,"Right dead whole way — left-center",3]],16:[["bunker",0,330,383,"Middle bunker (mapped 333-341) — two-tier, backstop",1]],17:[["water",0,0,100,"Island green, no bailout — center wedge",3]],18:[["bunker",1,300,390,"Dogleg right, 3 corner bunkers",1],["water",-1,430,540,"Ponds left of green in two — layup right",3]]}};
 const HAZ_STYLE={water:["💧 Water","#4a90c2"],bunker:["🏖 Bunker","#e6d7ae"],wash:["🌵 Wash","#b98d55"],desert:["🏜 Desert/canyon","#c97b3f"],trees:["🌲 Trees","#3f7d38"],blocked:["🚧 Blocked line","#e08a3c"],ob:["⛔ OB","#d33"]};
 const SHOT_TYPES={stock:{label:"Stock",carry:1,disp:1,bias:0,apex:1,roll:12},draw:{label:"Draw ↩",carry:1,disp:1.1,bias:-12,apex:.85,roll:18},fade:{label:"Fade ↪",carry:.97,disp:.9,bias:12,apex:1.05,roll:8},punch:{label:"Punch",carry:.82,disp:.75,bias:0,apex:.35,roll:22},high:{label:"High",carry:.95,disp:1.05,bias:0,apex:1.35,roll:4},low:{label:"Low",carry:.96,disp:.9,bias:0,apex:.6,roll:16},layup:{label:"Layup",carry:.78,disp:.7,bias:0,apex:.9,roll:6},go:{label:"Go",carry:1.05,disp:1.3,bias:0,apex:1.1,roll:14}};
-let S={course:'talon',hole:17,player:'gibbs',club:9,shotType:'stock',aim:0,shots:[],shared:{plans:{},notes:[],bags:{}},tab:'Plan',hazardsOn:true,tilt:true,objectsOn:true,tap:null,surfacesOn:true,legendOn:false};
+let S={course:'talon',hole:17,player:'gibbs',club:9,shotType:'stock',aim:0,shots:[],shared:{plans:{},notes:[],bags:{}},tab:'Plan',hazardsOn:true,tilt:true,objectsOn:true,tap:null,surfacesOn:true,legendOn:false,mode:localStorage.getItem('wc-mode')||'satellite',trueOpen:false,cond:{temp:null,windMph:5,windFrom:315,humidity:30}};
 let GEO=null,OBJECTS=null,SURF=null,surfaceMesh=null,BLD=null,objectsGroup=null,scene,camera,renderer,controls,terrain=null,overlay=new THREE.Group(),ballMesh=null,anim=null,camAnim=null;
-let DEM=null; // {data,w,h,bbox,min}
+let DEM=null,TEX={},terrainW=0,terrainH=0; // DEM {data,w,h,min}; TEX satellite/clean/heat draped on same lidar mesh
 const YD=0.9144, EXAGG=1.4;
 function hole(){return COURSES[S.course].holes[S.hole-1]}
 function bag(){return S.shared.bags[S.player]||(S.player==='gibbs'?GIBBS:EST)}
-function tempAt(){const h=8.5+(S.hole-1)*0.23;let t=48;for(const [hh,tt] of TEMPS)if(h>=hh)t=tt;return t}
-function playsLike(c){return Math.round(c*(1-(70-tempAt())*0.0015))} // cold morning = shorter carry
+function sampleTempAt(){const h=8.5+(S.hole-1)*0.23;let t=48;for(const [hh,tt] of TEMPS)if(h>=hh)t=tt;return t}
+function tempAt(){return S.cond.temp??sampleTempAt()}
+function bearingDeg(a,b){return (Math.atan2(b.x-a.x,-(b.z-a.z))*180/Math.PI+360)%360}
+function windInfo(){let bearing=0;
+ try{const gp=greenPoly();if(gp)bearing=bearingDeg(currentPos(),gp.center)}catch(e){}
+ const diff=((S.cond.windFrom-bearing+540)%360)-180; // 0 = wind from straight ahead
+ const head=S.cond.windMph*Math.cos(diff*Math.PI/180);
+ const cross=S.cond.windMph*Math.sin(diff*Math.PI/180);
+ const ad=Math.abs(diff);
+ const label=S.cond.windMph<1?'Calm':ad<25?'Headwind':ad<65?'Partial headwind':ad<115?'Crosswind':ad<155?'Partial tailwind':'Tailwind';
+ const push=cross>1.5?' · pushes left':cross<-1.5?' · pushes right':'';
+ return{bearing:Math.round(bearing),diff:Math.round(diff),head,cross,label:label+push}}
+function playsLike(c){const w=windInfo();
+ const f=1-(70-tempAt())*0.0015+(S.cond.humidity-35)*0.00012-Math.max(-15,Math.min(15,w.head))*0.0075;
+ return Math.round(c*f)} // cold/dry/headwind = shorter carry; warm/humid/tailwind = longer
+function trueDistance(){const gp=greenPoly(),cur=currentPos();if(!gp)return null;
+ const center=distYd(cur,gp.center),dFt=elevDeltaFt(cur,gp.center),w=windInfo();
+ // slope: rise over last 35y into green (tier/rollout estimate, capped)
+ const dir=gp.center.clone().sub(cur).setY(0).normalize();
+ const shortP=gp.center.clone().add(dir.multiplyScalar(-35*YD));
+ const slopeFt=elevFt(gp.center.x,gp.center.z)-elevFt(shortP.x,shortP.z);
+ const adj={
+  wind:Math.round(center*Math.max(-15,Math.min(15,w.head))*0.0075),
+  elevation:Math.round(dFt/3),
+  humidity:Math.round(center*(35-S.cond.humidity)*0.00012),
+  slope:Math.max(-6,Math.min(6,Math.round(slopeFt/5))),
+  temperature:Math.round(center*(70-tempAt())*0.0015)};
+ const total=Object.values(adj).reduce((a,b)=>a+b,0);
+ return{center:Math.round(center),adj,total,plays:Math.round(center)+total,dFt,slopeFt,wind:w,temp:tempAt(),sampleTemp:sampleTempAt()}}
 function distYd(a,b){return Math.hypot(a.x-b.x,a.z-b.z)/YD}
 function elevDeltaFt(a,b){return elevFt(b.x,b.z)-elevFt(a.x,a.z)}
 function playsLikeYd(yd,deltaFt){return Math.round(yd+deltaFt/3)}
@@ -264,6 +315,85 @@ function buildSurfaceMesh(course,wM,hM){
   map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
  surfaceMesh.position.y=0.38;surfaceMesh.renderOrder=1;surfaceMesh.visible=S.surfacesOn;
  scene.add(surfaceMesh)}
+
+// ---- 3D Clean + Heat textures (same lidar mesh / DEM underneath, only the drape changes)
+function buildCleanTexture(course,wM,hM){
+ const s=Math.min(4096/wM,4096/hM,2.1);
+ const cv=document.createElement('canvas');cv.width=Math.round(wM*s);cv.height=Math.round(hM*s);
+ const ctx=cv.getContext('2d');ctx.lineJoin='round';ctx.lineCap='round';
+ const X=v=>(v.x+wM/2)*s, Y=v=>(v.z+hM/2)*s;
+ const pathOf=pts=>{const q=new Path2D();pts.forEach((v,i)=>i?q.lineTo(X(v),Y(v)):q.moveTo(X(v),Y(v)));q.closePath();return q};
+ // smooth desert base with subtle scrub speckle (deterministic)
+ const grad=ctx.createLinearGradient(0,0,cv.width,cv.height);
+ grad.addColorStop(0,'#c8ab7d');grad.addColorStop(.55,'#bfa071');grad.addColorStop(1,'#cdb086');
+ ctx.fillStyle=grad;ctx.fillRect(0,0,cv.width,cv.height);
+ let seed=424242;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+ for(let i=0;i<14000;i++){const x=rnd()*cv.width,y=rnd()*cv.height,r=1+rnd()*3.2*s;
+  ctx.fillStyle=rnd()<.5?'rgba(122,102,64,0.16)':'rgba(96,110,62,0.15)';
+  ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+ const feats=surfLocal(course);
+ // rough corridor under everything (fills sparse McDowell mapping)
+ ctx.strokeStyle='rgba(74,107,53,0.92)';ctx.lineWidth=62*s;
+ for(let hn=1;hn<=18;hn++){const hp=GEO[course].holes[String(hn)].map(q=>proj(q[0],q[1]));
+  ctx.beginPath();hp.forEach((v,i)=>i?ctx.lineTo(X(v),Y(v)):ctx.moveTo(X(v),Y(v)));ctx.stroke()}
+ ctx.strokeStyle='rgba(74,107,53,0.85)';ctx.lineWidth=34*s;
+ for(const f of feats)if(f.k==='f')ctx.stroke(pathOf(f.pts));
+ for(const f of feats)if(f.k==='r'){ctx.fillStyle='#527a3a';ctx.fill(pathOf(f.pts))}
+ if(OBJECTS&&OBJECTS[course]){ctx.strokeStyle='#d9c49c';ctx.lineWidth=Math.max(2,3*s);
+  for(const path of OBJECTS[course].paths){ctx.beginPath();
+   path.forEach((q,i)=>{const v=proj(q[0],q[1]);i?ctx.lineTo(X(v),Y(v)):ctx.moveTo(X(v),Y(v))});ctx.stroke()}}
+ const fairPaths=feats.filter(f=>f.k==='f').map(f=>pathOf(f.pts));
+ for(const q of fairPaths){ctx.fillStyle='#79b657';ctx.fill(q)}
+ if(fairPaths.length){ctx.save();const all=new Path2D();fairPaths.forEach(q=>all.addPath(q));ctx.clip(all);
+  const band=13*s,diag=cv.width+cv.height;
+  for(let d=-diag,i=0;d<diag;d+=band,i++){ctx.fillStyle=i%2?'rgba(255,255,255,0.10)':'rgba(20,70,20,0.10)';
+   ctx.beginPath();ctx.moveTo(d,0);ctx.lineTo(d+band,0);ctx.lineTo(d+band+cv.height,cv.height);ctx.lineTo(d+cv.height,cv.height);ctx.closePath();ctx.fill()}
+  ctx.restore();ctx.strokeStyle='rgba(240,255,225,0.65)';ctx.lineWidth=Math.max(1.2,0.7*s);
+  for(const q of fairPaths)ctx.stroke(q)}
+ const CLEAN={w:['#2e7fb8','#bfe6ff'],t:['#6fae52','#e6ffd8'],g:['#8fd45e','#f2ffe2'],b:['#f2e2b0','#d9c184']};
+ for(const k of['w','t','g','b'])for(const f of feats){if(f.k!==k)continue;const q=pathOf(f.pts);
+  if(k==='g'){ctx.strokeStyle='rgba(150,220,110,0.55)';ctx.lineWidth=5*s;ctx.stroke(q)}
+  ctx.fillStyle=CLEAN[k][0];ctx.fill(q);
+  ctx.strokeStyle=CLEAN[k][1];ctx.lineWidth=Math.max(1.4,0.85*s);ctx.stroke(q)}
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ tex.anisotropy=renderer.capabilities.getMaxAnisotropy();return tex}
+function buildHeatTexture(course,wM,hM){
+ const W=1600,H=Math.max(400,Math.round(1600*hM/wM));
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const ctx=cv.getContext('2d');const img=ctx.createImageData(W,H);
+ const sorted=Float32Array.from(DEM.data).sort();
+ const lo=sorted[Math.floor(sorted.length*.04)],hi=sorted[Math.floor(sorted.length*.96)];
+ const ramp=[[43,140,80],[120,190,70],[230,210,80],[235,140,50],[205,55,45]];
+ const sample=(u,v)=>{const x=Math.max(0,Math.min(DEM.w-1.001,u*(DEM.w-1))),y=Math.max(0,Math.min(DEM.h-1.001,v*(DEM.h-1)));
+  const x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0,g=(xx,yy)=>DEM.data[yy*DEM.w+xx];
+  return g(x0,y0)*(1-fx)*(1-fy)+g(x0+1,y0)*fx*(1-fy)+g(x0,y0+1)*(1-fx)*fy+g(x0+1,y0+1)*fx*fy};
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const e=sample(x/(W-1),y/(H-1)),i=y*W+x;
+  let t=Math.max(0,Math.min(1,(e-lo)/(hi-lo)));
+  const seg=Math.min(3,Math.floor(t*4)),ft=t*4-seg;
+  let r=ramp[seg][0]+(ramp[seg+1][0]-ramp[seg][0])*ft,
+      g=ramp[seg][1]+(ramp[seg+1][1]-ramp[seg][1])*ft,
+      b=ramp[seg][2]+(ramp[seg+1][2]-ramp[seg][2])*ft;
+  const contour=Math.abs(((e*3.28084)%10+10)%10); // 10ft contours from lidar
+  if(contour<0.35||contour>9.65){r*=.62;g*=.62;b*=.62}
+  img.data[i*4]=r;img.data[i*4+1]=g;img.data[i*4+2]=b;img.data[i*4+3]=255}
+ ctx.putImageData(img,0,0);
+ const X=v=>(v.x/wM+.5)*cv.width, Y=v=>(v.z/hM+.5)*cv.height;
+ ctx.lineJoin='round';
+ for(const f of surfLocal(course)){if(!['f','g','b','w','t'].includes(f.k))continue;
+  ctx.beginPath();f.pts.forEach((v,i)=>i?ctx.lineTo(X(v),Y(v)):ctx.moveTo(X(v),Y(v)));ctx.closePath();
+  ctx.strokeStyle=f.k==='g'?'rgba(255,255,255,0.95)':f.k==='w'?'rgba(120,200,255,0.95)':'rgba(255,255,255,0.55)';
+  ctx.lineWidth=f.k==='g'?2.4:1.3;ctx.stroke()}
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ tex.anisotropy=renderer.capabilities.getMaxAnisotropy();return tex}
+function applyMode(){if(!terrain)return;
+ terrain.material.map=TEX[S.mode]||TEX.satellite;terrain.material.needsUpdate=true;
+ if(surfaceMesh)surfaceMesh.visible=S.surfacesOn&&S.mode==='satellite'; // clean/heat textures carry their own surfaces/outlines
+ if(BLD){BLD.mesh.visible=S.mode==='satellite';BLD.roof.visible=S.mode==='satellite'}
+ const bg=S.mode==='heat'?0x2b3138:S.mode==='clean'?0xcfe8f5:0x9fc7e8;
+ scene.background=new THREE.Color(bg);
+ scene.fog=new THREE.Fog(S.mode==='heat'?0x2b3138:0xcfe0ea,1400,4200);
+ document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===S.mode));
+ renderLegend()}
 function updateBuildingVisibility(){if(!BLD)return;
  const pts=holePts(),dummy=new THREE.Object3D();
  BLD.items.forEach((it,i)=>{let d=1e9;
@@ -282,6 +412,45 @@ function renderLegend(){const el=$('legend');el.classList.toggle('open',S.legend
   `<span><i style="background:${SURF_STYLE[k].dot}"></i>${SURF_STYLE[k].name}</span>`).join('')+
   `<span><i style="background:${SURF_STYLE.path.dot}"></i>Cart path</span><span><i style="background:${SURF_STYLE.desert.dot}"></i>Desert</span></div>`+
   '<span style="opacity:.75">Dashed = OB/hazard · McDowell rough approx</span>'}
+
+
+// ---- True Distance panel (Blue Tees-style breakdown, transparent math)
+const COMPASS=[[0,'N'],[45,'NE'],[90,'E'],[135,'SE'],[180,'S'],[225,'SW'],[270,'W'],[315,'NW']];
+function fmtAdj(v){return (v>0?'+':'')+v+'Y'}
+function renderTrue(){const el=$('truePanel');if(!el)return;
+ el.classList.toggle('open',S.trueOpen);document.body.classList.toggle('trueOpen',S.trueOpen);
+ $('trueBtn').classList.toggle('on',S.trueOpen);
+ if(!S.trueOpen||!GEO||!DEM){el.innerHTML='';return}
+ const td=trueDistance();if(!td){el.innerHTML='';return}
+ const w=td.wind,dirName=(COMPASS.find(c=>c[0]===S.cond.windFrom)||[])[1]||S.cond.windFrom+'°';
+ const card=(ic,label,val,sub,red)=>`<div class="tdCard"><div class="ic${red?' red':''}">${ic}</div><div class="lab">${label}</div><div class="v">${val}<small>${sub}</small></div></div>`;
+ el.innerHTML=`
+ <div class="tdHead"><div class="t">◎ TRUE DISTANCE</div>
+  <div><div class="n">${td.center}<small style="font-size:14px">Y</small></div><div class="l">CENTER</div></div>
+  <div><div class="n">${fmtAdj(td.total)}</div><div class="l">ADJ → PLAYS ${td.plays}Y</div></div></div>
+ <div class="tdGrid">
+  ${card('💨',w.label,fmtAdj(td.adj.wind),'WIND '+S.cond.windMph+' MPH '+dirName,Math.abs(w.head)>2)}
+  ${card('🧭','Shot bearing '+w.bearing+'°',(w.head>=0?'▼ ':'▲ ')+Math.abs(Math.round(w.head))+' mph',(w.head>=0?'HEADWIND PART':'TAILWIND PART'),w.head>2)}
+  ${card('⛰','Elevation '+(td.dFt>=0?'+':'')+td.dFt+'ft',fmtAdj(td.adj.elevation),'ELEVATION')}
+  ${card('💧','Humidity '+S.cond.humidity+'%',fmtAdj(td.adj.humidity),'HUMIDITY')}
+  ${card('📐','Green slope '+(td.slopeFt>=0?'+':'')+td.slopeFt+'ft/35y',fmtAdj(td.adj.slope),'SLOPE')}
+  ${card('🌡','Temp '+td.temp+'°F',fmtAdj(td.adj.temperature),'TEMPERATURE')}
+ </div>
+ <div class="tdEdit">
+  <label>TEMP °F<input id="tdTemp" type="number" min="25" max="115" value="${td.temp}"></label>
+  <label>WIND MPH<input id="tdWind" type="number" min="0" max="40" value="${S.cond.windMph}"></label>
+  <label>WIND FROM<select id="tdDir">${COMPASS.map(c=>`<option value="${c[0]}" ${c[0]===S.cond.windFrom?'selected':''}>${c[1]}</option>`).join('')}</select></label>
+  <label>HUMIDITY %<input id="tdHum" type="number" min="0" max="100" value="${S.cond.humidity}"></label>
+ </div>
+ <div class="small" style="margin-top:8px">Sample late-Feb Scottsdale: ~${td.sampleTemp}°F this hole (8–9am tee, warming), 5 mph NW, 30% humidity — edit above, club carries update too.
+ Math: wind = center × headwind-part × 0.75%/mph · elevation = Δft ÷ 3 (lidar) · slope = last-35y rise ÷ 5, capped ±6 · temp = center × (70−°F) × 0.15%/°F · humidity = center × (35−%) × 0.012%/pt.
+ <button id="tdReset" style="background:none;border:0;color:#ffb14e;font-weight:800;font-size:13px;padding:4px">Reset sample</button></div>`;
+ const upd=()=>{S.cond.temp=Math.max(25,Math.min(115,+$('tdTemp').value||td.temp));
+  S.cond.windMph=Math.max(0,Math.min(40,+$('tdWind').value||0));
+  S.cond.windFrom=+$('tdDir').value;
+  S.cond.humidity=Math.max(0,Math.min(100,+$('tdHum').value||0));render()};
+ ['tdTemp','tdWind','tdDir','tdHum'].forEach(id=>$(id).onchange=upd);
+ $('tdReset').onclick=()=>{S.cond={temp:null,windMph:5,windFrom:315,humidity:30};render()}}
 
 // ---- three setup
 function initThree(){scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc7e8);scene.fog=new THREE.Fog(0xcfe0ea,1400,4200);
@@ -352,9 +521,11 @@ async function loadCourse(course){$('loading').style.display='grid';
  const pos=geo.attributes.position;
  for(let i=0;i<pos.count;i++){pos.setY(i,heightAt(pos.getX(i),pos.getZ(i)))}
  geo.computeVertexNormals();
- if(terrain){scene.remove(terrain);terrain.geometry.dispose();terrain.material.map.dispose();terrain.material.dispose()}
- terrain=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tex,roughness:1,metalness:0}));terrain.receiveShadow=true;
- scene.add(terrain);surfLocalCache={};buildSurfaceMesh(course,wM,hM);buildObjects(course);$('loading').style.display='none';
+ if(terrain){scene.remove(terrain);terrain.geometry.dispose();Object.values(TEX).forEach(t=>t&&t.dispose());terrain.material.dispose()}
+ terrainW=wM;terrainH=hM;surfLocalCache={};
+ TEX={satellite:tex,clean:buildCleanTexture(course,wM,hM),heat:buildHeatTexture(course,wM,hM)};
+ terrain=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:TEX[S.mode]||tex,roughness:1,metalness:0}));terrain.receiveShadow=true;
+ scene.add(terrain);buildSurfaceMesh(course,wM,hM);buildObjects(course);applyMode();$('loading').style.display='none';
 }
 
 function buildObjects(course){if(objectsGroup){scene.remove(objectsGroup);
@@ -378,23 +549,33 @@ function buildObjects(course){if(objectsGroup){scene.remove(objectsGroup);
   // two overlapping irregular blobs, low and wide — desert tree, not lollipop
   dummy.position.set(p.x,y+th+v[3]*.42,p.z);dummy.scale.set(v[3]*1.02,v[3]*.72,v[3]*.96);
   dummy.rotation.set(0,i*2.39,0);dummy.updateMatrix();canopy.setMatrixAt(i*2,dummy.matrix);
-  canopy.setColorAt(i*2,col.setHSL(.29+((i*37)%10)/220,.46,.14+((i*53)%10)/140));
+  canopy.setColorAt(i*2,col.setHSL(.20+((i*37)%10)/260,.40,.17+((i*53)%10)/120));
   const ox=Math.cos(i*2.39)*v[3]*.55,oz=Math.sin(i*2.39)*v[3]*.55;
   dummy.position.set(p.x+ox,y+th+v[3]*.30,p.z+oz);dummy.scale.set(v[3]*.66,v[3]*.5,v[3]*.62);
   dummy.rotation.set(0,i*1.37,0);dummy.updateMatrix();canopy.setMatrixAt(i*2+1,dummy.matrix);
-  canopy.setColorAt(i*2+1,col.setHSL(.27+((i*41)%10)/220,.44,.17+((i*31)%10)/140))});
+  canopy.setColorAt(i*2+1,col.setHSL(.22+((i*41)%10)/260,.38,.21+((i*31)%10)/120))});
  const shrub=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),
   new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),Math.max(1,shrubs.length));
  shrubs.forEach((v,i)=>{const p=proj(v[0],v[1]),y=heightAt(p.x,p.z);
   dummy.position.set(p.x,y+v[2]*.45,p.z);dummy.scale.set(v[3],v[2]*.55,v[3]);dummy.rotation.set(0,i*1.71,0);
   dummy.updateMatrix();shrub.setMatrixAt(i,dummy.matrix);
-  shrub.setColorAt(i,col.setHSL(.26+((i*41)%10)/180,.42,.26+((i*29)%10)/110))});
+  shrub.setColorAt(i,col.setHSL(.21+((i*41)%10)/220,.36,.28+((i*29)%10)/110))});
  const cactus=new THREE.InstancedMesh(new THREE.CylinderGeometry(.32,.42,1,7),
   new THREE.MeshStandardMaterial({color:0x3e7d46,roughness:.9}),Math.max(1,cacti.length));
  cacti.forEach((v,i)=>{const p=proj(v[0],v[1]),y=heightAt(p.x,p.z);
   dummy.position.set(p.x,y+v[2]/2,p.z);dummy.scale.set(1,v[2],1);dummy.rotation.set(0,i,0);
   dummy.updateMatrix();cactus.setMatrixAt(i,dummy.matrix)});
- [trunk,canopy,shrub,cactus].forEach(m=>{m.castShadow=true;m.instanceMatrix.needsUpdate=true;
+ // saguaro arms: horizontal elbow + vertical forearm, alternating side
+ const armH=new THREE.InstancedMesh(new THREE.CylinderGeometry(.20,.20,1,6),
+  new THREE.MeshStandardMaterial({color:0x3e7d46,roughness:.9}),Math.max(1,cacti.length));
+ const armV=new THREE.InstancedMesh(new THREE.CylinderGeometry(.20,.24,1,6),
+  new THREE.MeshStandardMaterial({color:0x478a50,roughness:.9}),Math.max(1,cacti.length));
+ cacti.forEach((v,i)=>{const p=proj(v[0],v[1]),y=heightAt(p.x,p.z),side=i%2?1:-1,ah=v[2]*.55;
+  dummy.position.set(p.x+side*.55,y+ah,p.z);dummy.scale.set(1,1.1,1);dummy.rotation.set(0,0,Math.PI/2);
+  dummy.updateMatrix();armH.setMatrixAt(i,dummy.matrix);
+  dummy.position.set(p.x+side*1.05,y+ah+v[2]*.16,p.z);dummy.scale.set(1,v[2]*.34,1);dummy.rotation.set(0,0,0);
+  dummy.updateMatrix();armV.setMatrixAt(i,dummy.matrix)});
+ [trunk,canopy,shrub,cactus,armH,armV].forEach(m=>{m.castShadow=true;m.instanceMatrix.needsUpdate=true;
   if(m.instanceColor)m.instanceColor.needsUpdate=true;objectsGroup.add(m)});
  // buildings: instanced boxes from OSM footprints (approx height/orientation)
  const bld=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),
@@ -545,7 +726,7 @@ function renderTop(){$('courses').innerHTML=Object.entries(COURSES).map(([k,c])=
 function suggestClub(){const h=hole(),used=S.shots.reduce((a,s)=>a+s.carry,0),rem=h[2]-used,b=bag();
  const leave=(h[0]===3||rem<=235)?0:110; // par-3 / approach: aim at green, not 110y layup (McDowell #17 suggested LW before)
  let bi=0,bd=1e9;b.forEach((cl,i)=>{const c=shotCalc(cl).carry;const d=rem-c<0?(c-rem)*2+40:Math.abs(rem-c-leave);if(d<bd){bd=d;bi=i}});S.club=bi}
-function render(){drawOverlay();renderTop();renderDrawer();updateBuildingVisibility();renderLegend()}
+function render(){drawOverlay();renderTop();renderDrawer();updateBuildingVisibility();renderLegend();renderTrue()}
 const TABS=['Plan','Hole','Bag','Players','Match','Team'];
 function renderDrawer(){$('tabs').innerHTML=TABS.map(t=>`<button class="${t===S.tab?'on':''}" data-tab="${t}">${t}</button>`).join('');
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;renderDrawer()});
@@ -563,7 +744,7 @@ function renderDrawer(){$('tabs').innerHTML=TABS.map(t=>`<button class="${t===S.
   <button class="big ghost" id="autoBtn">🤖 Auto-plan (hazard-aware)</button><div id="autoOut"></div>
   <div class="small" style="margin-top:10px">${S.shots.length?S.shots.map((s,i)=>`${i+1}. ${s.club} ${SHOT_TYPES[s.type].label} ${s.carry}y → leaves ${s.leaves}y`).join('<br>'):'No shots in plan yet.'}</div>
   ${S.shots.length?'<button class="big ghost" id="clearShots">Clear plan</button>':''}</div>
-  <div class="card"><div class="chips"><button id="tiltBtn" class="${S.tilt?'on':''}">3D tilt</button><button id="hazBtn" class="${S.hazardsOn?'on':''}">Hazard outlines</button><button id="objBtn" class="${S.objectsOn?'on':''}">3D objects</button><button id="surfBtn2" class="${S.surfacesOn?'on':''}">Surfaces</button><button id="legendBtn2" class="${S.legendOn?'on':''}">Legend/labels</button><button id="frameBtn">Re-frame hole</button></div></div>`}
+  <div class="card"><div class="chips"><button data-mode2="satellite" class="${S.mode==='satellite'?'on':''}">Satellite</button><button data-mode2="clean" class="${S.mode==='clean'?'on':''}">3D Clean</button><button data-mode2="heat" class="${S.mode==='heat'?'on':''}">Heat</button><button id="tiltBtn" class="${S.tilt?'on':''}">3D tilt</button><button id="hazBtn" class="${S.hazardsOn?'on':''}">Hazard outlines</button><button id="objBtn" class="${S.objectsOn?'on':''}">3D objects</button><button id="surfBtn2" class="${S.surfacesOn?'on':''}">Surfaces</button><button id="legendBtn2" class="${S.legendOn?'on':''}">Legend/labels</button><button id="frameBtn">Re-frame hole</button></div></div>`}
  else if(S.tab==='Hole'){const hz=hazards();
   html=`<div class="card"><b>${c.full} #${S.hole}${h[3]?' — '+h[3]:''}</b><div class="small">Par ${h[0]} · HDCP ${h[1]} · ${h[2]}y · ${c.tee}<br>${c.day} · ${S.hole<=9?c.formats[0]:c.formats[1]} · sample ~${tempAt()}°F<br>Strategy: ${h[4]||'—'}</div>
   <div style="margin-top:8px"><b>⚠ Trouble</b>${S.course==='mcdowell'?' <span class="small">(sourced only; bunker outlines from OSM, sparse here)</span>':''}
@@ -596,6 +777,7 @@ function renderDrawer(){$('tabs').innerHTML=TABS.map(t=>`<button class="${t===S.
    $('applyAuto').onclick=()=>{S.shots=[];seq.forEach(s=>{S.club=s.ci;S.shotType=s.type;S.aim=s.aim;drawOverlay();
      S.shots.push({club:s.club,clubShort:s.club.replace(' Wood','W').replace(' Iron','i'),type:s.type,aim:s.aim,carry:s.calc.carry,leaves:s.leaves,landPos:S._cur.land.clone()})});
     S.aim=0;$('drawer').classList.remove('open');render();hitAnim()}};
+ document.querySelectorAll('[data-mode2]').forEach(x=>x.onclick=()=>{S.mode=x.dataset.mode2;localStorage.setItem('wc-mode',S.mode);applyMode();renderDrawer()});
  const tilt=$('tiltBtn');if(tilt)tilt.onclick=()=>{S.tilt=!S.tilt;frameHole();renderDrawer()};
  const hz2=$('hazBtn');if(hz2)hz2.onclick=()=>{S.hazardsOn=!S.hazardsOn;render()};
  const ob=$('objBtn');if(ob)ob.onclick=()=>{S.objectsOn=!S.objectsOn;if(objectsGroup)objectsGroup.visible=S.objectsOn;renderDrawer()};
@@ -628,7 +810,9 @@ window.__wcTest={state:()=>S,
    lonLat:window.__wcTest.lonLatOf(t.pos)}:null}},
  elevFtAt:(lon,lat)=>{const p=proj(lon,lat);return elevFt(p.x,p.z)},
  greenCenter:()=>{const gp=greenPoly();return gp?window.__wcTest.lonLatOf(gp.center):null},
- teePos:()=>window.__wcTest.lonLatOf(effPoint(0).pos),surfaceAtLonLat:(lon,lat)=>surfaceAt(proj(lon,lat)).name,landingSurface:()=>S._landSurf?S._landSurf.name:null};
+ teePos:()=>window.__wcTest.lonLatOf(effPoint(0).pos),surfaceAtLonLat:(lon,lat)=>surfaceAt(proj(lon,lat)).name,landingSurface:()=>S._landSurf?S._landSurf.name:null,mode:()=>S.mode,setMode:m=>{S.mode=m;applyMode();return S.mode},trueDistance:()=>trueDistance(),cond:()=>S.cond};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;localStorage.setItem('wc-mode',S.mode);applyMode()});
+$('trueBtn').onclick=()=>{S.trueOpen=!S.trueOpen;renderTrue()};
 $('surfBtn').onclick=()=>{S.surfacesOn=!S.surfacesOn;if(surfaceMesh)surfaceMesh.visible=S.surfacesOn;render()};
 $('legendBtn').onclick=()=>{S.legendOn=!S.legendOn;render()};
 $('planFab').onclick=()=>{$('drawer').classList.add('open');renderDrawer()};
