@@ -32,6 +32,10 @@ def polys(course):
                 if m.get('geometry'):
                     rings.append([(g['lon'], g['lat']) for g in m['geometry']])
         for r in rings:
+            # skip regional natural=water polygons (course-scale water only)
+            if kind == 'water' and r and (max(p[0] for p in r) - min(p[0] for p in r) > 0.004
+                                          or max(p[1] for p in r) - min(p[1] for p in r) > 0.004):
+                continue
             if len(r) >= 3:
                 out.setdefault(kind, []).append([px(lon, lat) for lon, lat in r])
     return out, (W, H)

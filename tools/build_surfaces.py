@@ -43,6 +43,12 @@ for course in ['mcdowell','raptor','talon']:
                     rings.append([(g['lon'],g['lat']) for g in m['geometry']])
         for r in rings:
             if len(r)<3: continue
+            # natural=water includes regional canal/river polygons (McDowell:
+            # 1.37 km2, bbox 48km wide) that paint a giant blue wedge over the
+            # course when clipped. Keep only course-scale water (<400m span).
+            if kind=='w' and (max(p[0] for p in r)-min(p[0] for p in r)>0.004 or
+                              max(p[1] for p in r)-min(p[1] for p in r)>0.004):
+                continue
             r=simplify(r, 1.0e-5)  # ~1.1m
             if len(r)>=3:
                 feats.append([kind, [[round(x,6),round(y,6)] for x,y in r]])

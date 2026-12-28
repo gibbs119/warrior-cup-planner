@@ -29,13 +29,22 @@ marker with distance / to-green / elevation / plays-like readout.
   bbox (tools/fetch_imagery.py), color-enhanced (dehaze/contrast/sharpen +
   OSM-polygon-guided turf/water/sand grade, original luminance texture
   preserved — no features added or moved; tools/enhance_imagery.py).
-  - Alignment fix Dec 27, 2026: previous clips were stitched/vertically
-    stretched (seam at mid-height; halves offset ~90-120 px, ~45-65 m),
-    so overlay/hole lines/landing spots visibly missed the turf (Joe's
-    McDowell #1 screenshot). Replaced with single exports
-    (bboxSR=imageSR=4326, size proportional to bbox metres) so imagery,
-    DEM, OSM polygons and surface texture share one linear lon/lat grid.
-    Vegetation objects regenerated from the corrected imagery.
+  - Alignment fix Dec 27, 2026 (two rounds): first clips were stitched/
+    stretched; the single-export replacement still missed by tens of metres
+    (Joe's McDowell/Talon #17 screenshots: water/green polygons covering
+    land/houses) because the export size aspect was computed in metres
+    while bboxSR=4326 is degrees — ArcGIS expands the returned extent to
+    the requested aspect in SR units, stretching imagery ~20%
+    (1/cos(lat)) N-S on portrait courses, E-W on Raptor. Fixed by
+    requesting size aspect = bbox aspect in degrees
+    (tools/fetch_imagery.py), so imagery, DEM, OSM polygons and surface
+    texture share one exact linear lon/lat grid; polygon outlines now hug
+    lake/green edges in imagery crops. Vegetation regenerated. Also
+    dropped the regional natural=water polygon at McDowell (1.37 km2
+    canal/river) from surfaces — course-scale water only
+    (tools/build_surfaces.py). Building blocks hidden in all modes
+    (imagery houses read better), camera framing scales with hole length,
+    course switch re-suggests club (McDowell #17 no longer keeps SW).
 - Elevation: USGS 3DEP **1 m lidar DEM** tiles AZ_MaricopaPinal_2020_B20
   (x41/x42, y372/y373; public domain, NAVD88 m), window-read from S3 and
   reprojected to ~1.0–1.3 m/px course clips in assets/*-dem.png.b64
