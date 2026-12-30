@@ -104,7 +104,7 @@ button.ghost{background:#243d2a;color:#fff}
 <div id="drawer"><div class="grab"></div>
  <div class="tabs" id="tabs"></div>
  <div id="tabBody"></div>
- <div class="small" style="margin-top:14px">Imagery: Esri World Imagery (Esri, Maxar, Earthstar Geographics), single-export clips color-enhanced for turf contrast (geometry unchanged). Elevation: USGS 3DEP 1m lidar DEM (AZ Maricopa/Pinal 2020, public domain; ~1.0–1.3m/px clips), vertical ×1.4 display-only — elevation & plays-like use true feet. Trees/shrubs/cacti detected from aerial, buildings/paths © OSM, rocks slope-scattered: approximated dressing. Surface overlay (fairway/rough/green/tee/bunker/water) from OSM polygons © OpenStreetMap contributors (ODbL), draped on lidar terrain; McDowell rough fringe + sparse bunkers approximated from hole corridors/imagery and labeled. Hole geometry © OSM (ODbL). Yardages: secondary-source card tables Dec 27 2026 — verify printed card/GHIN. View modes: Satellite / 3D Clean (stylized surfaces + desert vegetation) / Heat (lidar elevation, 10ft contours) — same lidar terrain underneath. True Distance conditions sample late-Feb normals (temp/wind/humidity editable), not forecast. <span id="sync"></span></div>
+ <div class="small" style="margin-top:14px">Imagery: Esri World Imagery (Esri, Maxar, Earthstar Geographics), single-export clips color-enhanced for turf contrast (geometry unchanged). Elevation: USGS 3DEP 1m lidar DEM (AZ Maricopa/Pinal 2020, public domain; ~1.0–1.3m/px clips), vertical ×1.4 display-only — elevation & plays-like use true feet. Trees/shrubs/cacti detected from aerial, buildings/paths © OSM, rocks slope-scattered: approximated dressing. Surface overlay (fairway/rough/green/tee/bunker/water) from OSM polygons © OpenStreetMap contributors (ODbL), draped on lidar terrain; McDowell rough fringe + sparse bunkers approximated from hole corridors/imagery and labeled. Hole geometry © OSM (ODbL). Yardages: secondary-source card tables Dec 27 2026 — verify printed card/GHIN. View modes: Satellite / 3D Clean (stylized surfaces + desert vegetation) / Heat (lidar elevation, 10ft contours) — same lidar terrain underneath. True Distance: moist-air density altitude from absolute lidar elevation + temp/humidity/pressure vs sea-level home baseline (editable), plus wind/elevation/slope; sample late-Feb normals, not forecast. <span id="sync"></span></div>
  <button class="big ghost" id="closeDrawer">Close</button>
 </div>
 
@@ -124,7 +124,7 @@ raptor:{4:[["blocked",1,260,330,"Dogleg right — don't cut corner blind",2]],6:
 talon:{3:[["bunker",1,400,465,"Three Sisters bunkers short-right of green (mapped 437-455) — layup/miss left",1]],5:[["bunker",0,95,133,"Massive front bunker, full carry; pot behind",1]],6:[["desert",-1,260,400,"Ridge left shoves balls left — bogey fine",2]],7:[["blocked",1,250,330,"Right-angle dogleg — less driver",2]],8:[["wash",0,120,175,"Wash carry — middle",2]],9:[["trees",0,300,380,"Tree centerline + rail-tie bunker right",2]],10:[["desert",1,280,422,"Canyon right — miss left",3]],11:[["water",0,0,130,"Island tee, all carry ~130 — club up, center",3]],12:[["wash",0,180,260,"Two wash carries — left-center",2],["desert",1,220,405,"Right canyon dead",3]],13:[["desert",1,200,277,"Drivable dogleg right, canyon + 8 bunkers — iron %",3]],14:[["bunker",0,430,520,"Cross-bunkers approach (mapped 434-519) — bowl green",1]],15:[["desert",1,150,419,"Right dead whole way — left-center",3]],16:[["bunker",0,330,383,"Middle bunker (mapped 333-341) — two-tier, backstop",1]],17:[["water",0,0,100,"Island green, no bailout — center wedge",3]],18:[["bunker",1,300,390,"Dogleg right, 3 corner bunkers",1],["water",-1,430,540,"Ponds left of green in two — layup right",3]]}};
 const HAZ_STYLE={water:["💧 Water","#4a90c2"],bunker:["🏖 Bunker","#e6d7ae"],wash:["🌵 Wash","#b98d55"],desert:["🏜 Desert/canyon","#c97b3f"],trees:["🌲 Trees","#3f7d38"],blocked:["🚧 Blocked line","#e08a3c"],ob:["⛔ OB","#d33"]};
 const SHOT_TYPES={stock:{label:"Stock",carry:1,disp:1,bias:0,apex:1,roll:12},draw:{label:"Draw ↩",carry:1,disp:1.1,bias:-12,apex:.85,roll:18},fade:{label:"Fade ↪",carry:.97,disp:.9,bias:12,apex:1.05,roll:8},punch:{label:"Punch",carry:.82,disp:.75,bias:0,apex:.35,roll:22},high:{label:"High",carry:.95,disp:1.05,bias:0,apex:1.35,roll:4},low:{label:"Low",carry:.96,disp:.9,bias:0,apex:.6,roll:16},layup:{label:"Layup",carry:.78,disp:.7,bias:0,apex:.9,roll:6},go:{label:"Go",carry:1.05,disp:1.3,bias:0,apex:1.1,roll:14}};
-let S={course:'talon',hole:17,player:'gibbs',club:9,shotType:'stock',aim:0,shots:[],shared:{plans:{},notes:[],bags:{}},tab:'Plan',hazardsOn:true,tilt:true,objectsOn:true,tap:null,surfacesOn:true,legendOn:false,mode:localStorage.getItem('wc-mode')||'satellite',trueOpen:false,cond:{temp:null,windMph:5,windFrom:315,humidity:30}};
+let S={course:'talon',hole:17,player:'gibbs',club:9,shotType:'stock',aim:0,shots:[],shared:{plans:{},notes:[],bags:{}},tab:'Plan',hazardsOn:true,tilt:true,objectsOn:true,tap:null,surfacesOn:true,legendOn:false,mode:localStorage.getItem('wc-mode')||'satellite',trueOpen:false,cond:{temp:null,windMph:5,windFrom:315,humidity:30,pressureInHg:29.92,homeElevFt:0,homeTempF:70,homeHumidity:35}};
 let GEO=null,OBJECTS=null,SURF=null,surfaceMesh=null,BLD=null,objectsGroup=null,scene,camera,renderer,controls,terrain=null,overlay=new THREE.Group(),ballMesh=null,anim=null,camAnim=null;
 let DEM=null,TEX={},terrainW=0,terrainH=0; // DEM {data,w,h,min}; TEX satellite/clean/heat draped on same lidar mesh
 const YD=0.9144, EXAGG=1.4;
@@ -142,28 +142,79 @@ function windInfo(){let bearing=0;
  const label=S.cond.windMph<1?'Calm':ad<25?'Headwind':ad<65?'Partial headwind':ad<115?'Crosswind':ad<155?'Partial tailwind':'Tailwind';
  const push=cross>1.5?' · pushes left':cross<-1.5?' · pushes right':'';
  return{bearing:Math.round(bearing),diff:Math.round(diff),head,cross,label:label+push}}
-function playsLike(c){const w=windInfo();
- const f=1-(70-tempAt())*0.0015+(S.cond.humidity-35)*0.00012-Math.max(-15,Math.min(15,w.head))*0.0075;
- return Math.round(c*f)} // cold/dry/headwind = shorter carry; warm/humid/tailwind = longer
+// ---- Ball flight / air density (Joe's stock carries are sea-level Jacksonville)
+// One moist-air density calculation replaces separate temp + humidity terms, so
+// altitude, temperature, humidity and pressure are never double-counted.
+// Reference = home elevation (default 0 ft), 70F, 35% RH, standard pressure.
+// Current = absolute lidar elevation at the ball, editable temp/RH, and station
+// pressure estimated from editable sea-level pressure (weather-app pressure).
+const COURSE_ELEV_FT={mcdowell:1522,raptor:1787,talon:1717}; // lidar clip medians, fallback before DEM loads
+function stationPressurePa(elevFt,seaLevelInHg){
+ const p0=(seaLevelInHg||29.92)*3386.389,hM=Math.max(-500,Math.min(4000,elevFt*0.3048));
+ return p0*Math.pow(Math.max(.2,1-2.25577e-5*hM),5.25588)}
+function airDensity(elevFt,tempF,rhPct,seaLevelInHg){
+ const tC=(tempF-32)*5/9,tK=tC+273.15,p=stationPressurePa(elevFt,seaLevelInHg);
+ const pv=Math.max(0,Math.min(100,rhPct))/100*610.94*Math.exp(17.625*tC/(tC+243.04)); // Magnus saturation vapour pressure
+ return{rho:(p-0.378*pv)/(287.05*tK),pressurePa:p,vapourPa:pv}}
+function densityAltitudeFt(rho){ // ISA altitude with this density
+ return Math.round(((1-Math.pow(rho/1.225,1/4.25588))/2.25577e-5)*3.28084)}
+function ballElevFt(){try{const cur=currentPos();return elevFt(cur.x,cur.z)}catch(e){return COURSE_ELEV_FT[S.course]||0}}
+function flightAir(){
+ const elevFtNow=ballElevFt();
+ const cur=airDensity(elevFtNow,tempAt(),S.cond.humidity,S.cond.pressureInHg);
+ const ref=airDensity(S.cond.homeElevFt||0,S.cond.homeTempF??70,S.cond.homeHumidity??35,29.92);
+ return{elevFt:elevFtNow,rho:cur.rho,refRho:ref.rho,ratio:ref.rho/cur.rho, // >1 = thinner than home, ball carries farther
+  stationInHg:cur.pressurePa/3386.389,densityAltFt:densityAltitudeFt(cur.rho),
+  homeDensityAltFt:densityAltitudeFt(ref.rho)}}
+function clubDensityK(name,carry){ // carry sensitivity exponent: (rhoHome/rhoHere)^k
+ // Calibrated to published altitude gains: ~1.0-1.2%/1,000ft driver, ~1.5%/1,000ft
+ // mid-irons/wedges at ISA density lapse; shorter/slower shots gain a little less.
+ const n=String(name||'').toLowerCase();
+ if(n.includes('driver'))return .36;
+ if(n.includes('3 wood'))return .40;
+ if(n.includes('wood')||n.includes('hybrid'))return .44;
+ if(/^[234] iron/.test(n))return .48;
+ if(/^[56] iron/.test(n))return .52;
+ if(/^[78] iron/.test(n))return .54;
+ if(n.includes('9 iron')||n==='pw')return .52;
+ if(n==='gw'||n==='sw')return .48;
+ if(n==='lw')return .42;
+ return carry>=240?.36:carry>=205?.45:carry>=150?.54:carry>=105?.50:.40}
+function windCarryFactor(headMph,air){ // headwind hurts more than tailwind helps; thinner air = less wind effect
+ const h=Math.max(-15,Math.min(20,headMph)),densityScale=Math.max(.75,Math.min(1.15,(air||flightAir()).rho/(air||flightAir()).refRho));
+ return 1-(h>=0?h*.0085:h*.0045)*densityScale}
+function carryFactor(name,carry,air){air=air||flightAir();
+ return Math.pow(air.ratio,clubDensityK(name,carry))*windCarryFactor(windInfo().head,air)}
+function playsLike(c,name){return Math.round(c*carryFactor(name,c))}
 function trueDistance(){const gp=greenPoly(),cur=currentPos();if(!gp)return null;
- const center=distYd(cur,gp.center),dFt=elevDeltaFt(cur,gp.center),w=windInfo();
+ const center=distYd(cur,gp.center),dFt=elevDeltaFt(cur,gp.center),w=windInfo(),air=flightAir();
  // slope: rise over last 35y into green (tier/rollout estimate, capped)
  const dir=gp.center.clone().sub(cur).setY(0).normalize();
  const shortP=gp.center.clone().add(dir.multiplyScalar(-35*YD));
  const slopeFt=elevFt(gp.center.x,gp.center.z)-elevFt(shortP.x,shortP.z);
+ // Plays-like adjustment is inverse of carry factor: thinner air / tailwind = plays shorter.
+ // Air-density term already contains altitude+temp+humidity+pressure (no separate temp/RH terms).
+ const k=clubDensityK('',center),densityFactor=Math.pow(air.ratio,k);
  const adj={
-  wind:Math.round(center*Math.max(-15,Math.min(15,w.head))*0.0075),
+  wind:Math.round(center*(1/windCarryFactor(w.head,air)-1)),
+  airDensity:Math.round(center*(1/densityFactor-1)),
   elevation:Math.round(dFt/3),
-  humidity:Math.round(center*(35-S.cond.humidity)*0.00012),
-  slope:Math.max(-6,Math.min(6,Math.round(slopeFt/5))),
-  temperature:Math.round(center*(70-tempAt())*0.0015)};
+  slope:Math.max(-6,Math.min(6,Math.round(slopeFt/5)))};
  const total=Object.values(adj).reduce((a,b)=>a+b,0);
- return{center:Math.round(center),adj,total,plays:Math.round(center)+total,dFt,slopeFt,wind:w,temp:tempAt(),sampleTemp:sampleTempAt()}}
+ return{center:Math.round(center),adj,total,plays:Math.round(center)+total,dFt,slopeFt,wind:w,temp:tempAt(),sampleTemp:sampleTempAt(),air,k,densityFactor}}
 function distYd(a,b){return Math.hypot(a.x-b.x,a.z-b.z)/YD}
 function elevDeltaFt(a,b){return elevFt(b.x,b.z)-elevFt(a.x,a.z)}
 function playsLikeYd(yd,deltaFt){return Math.round(yd+deltaFt/3)}
 function hazards(){return HAZ[S.course][S.hole]||[]}
-function shotCalc(cl,type,aim){const st=SHOT_TYPES[type||S.shotType];const carry=Math.round(playsLike(cl[1])*st.carry);return{carry,disp:Math.round(cl[2]*st.disp),bias:(cl[3]||0)+st.bias,landX:(aim!==undefined?aim:S.aim)+(cl[3]||0)+st.bias,apex:st.apex,roll:st.roll,total:carry+st.roll}}
+function shotCalc(cl,type,aim){const st=SHOT_TYPES[type||S.shotType],air=flightAir(),w=windInfo();
+ const carry=Math.round(playsLike(cl[1],cl[0])*st.carry);
+ const curveScale=Math.max(.7,Math.min(1.15,air.rho/air.refRho)); // draw/fade curve less in thin air
+ const bias=Math.round(((cl[3]||0)+st.bias)*curveScale);
+ const drift=-w.cross*carry*0.0035; // crosswind push, yards (sign: NW wind on a north shot pushes right/+)
+ const disp=Math.round(cl[2]*st.disp*(1+Math.abs(w.cross)*0.008));
+ const roll=Math.max(0,Math.round(st.roll*Math.pow(air.ratio,.5)*windCarryFactor(w.head,air))); // flatter descent, a touch more rollout
+ return{carry,disp,bias,drift:Math.round(drift),landX:(aim!==undefined?aim:S.aim)+bias+drift,
+  apex:st.apex*Math.sqrt(curveScale),roll,total:carry+roll,air}}
 function hazardRisk(calc,used){let worst=0,hits=[];const landAlong=used+calc.carry;
  for(const [type,side,from,to,label,sev] of hazards()){const span=side===0?[-45,45]:side<0?[-70,-8]:[8,70];let ov=0,n=0;
   for(let i=0;i<24;i++){const a=i/24*Math.PI*2,r=(i%3)/2,px=calc.landX+Math.cos(a)*r*calc.disp/2,py=landAlong+Math.sin(a)*r*calc.disp*.45;n++;if(py>=from&&py<=to&&px>=span[0]&&px<=span[1])ov++}
@@ -434,28 +485,35 @@ function renderTrue(){const el=$('truePanel');if(!el)return;
   <div><div class="n">${fmtAdj(td.total)}</div><div class="l">ADJ → PLAYS ${td.plays}Y</div></div></div>
  <div class="tdGrid">
   ${card('💨',w.label,fmtAdj(td.adj.wind),'WIND '+S.cond.windMph+' MPH '+dirName,Math.abs(w.head)>2)}
-  ${card('🧭','Shot bearing '+w.bearing+'°',(w.head>=0?'▼ ':'▲ ')+Math.abs(Math.round(w.head))+' mph',(w.head>=0?'HEADWIND PART':'TAILWIND PART'),w.head>2)}
-  ${card('⛰','Elevation '+(td.dFt>=0?'+':'')+td.dFt+'ft',fmtAdj(td.adj.elevation),'ELEVATION')}
-  ${card('💧','Humidity '+S.cond.humidity+'%',fmtAdj(td.adj.humidity),'HUMIDITY')}
+  ${card('🫧','Air density '+(td.air.ratio>=1?'−':'+')+Math.abs((1-1/td.air.ratio)*100).toFixed(1)+'% vs home',fmtAdj(td.adj.airDensity),'ALTITUDE+TEMP+RH+PRESSURE')}
+  ${card('🏔','Density altitude',td.air.densityAltFt.toLocaleString()+'ft','COURSE '+td.air.elevFt.toLocaleString()+'FT · HOME '+(S.cond.homeElevFt||0)+'FT')}
+  ${card('⛰','Elevation '+(td.dFt>=0?'+':'')+td.dFt+'ft',fmtAdj(td.adj.elevation),'TEE→GREEN LIDAR')}
   ${card('📐','Green slope '+(td.slopeFt>=0?'+':'')+td.slopeFt+'ft/35y',fmtAdj(td.adj.slope),'SLOPE')}
-  ${card('🌡','Temp '+td.temp+'°F',fmtAdj(td.adj.temperature),'TEMPERATURE')}
+  ${card('🌡',td.temp+'°F · '+S.cond.humidity+'% RH',td.air.stationInHg.toFixed(2)+'"','STATION PRESSURE')}
  </div>
  <div class="tdEdit">
   <label>TEMP °F<input id="tdTemp" type="number" min="25" max="115" value="${td.temp}"></label>
   <label>WIND MPH<input id="tdWind" type="number" min="0" max="40" value="${S.cond.windMph}"></label>
   <label>WIND FROM<select id="tdDir">${COMPASS.map(c=>`<option value="${c[0]}" ${c[0]===S.cond.windFrom?'selected':''}>${c[1]}</option>`).join('')}</select></label>
   <label>HUMIDITY %<input id="tdHum" type="number" min="0" max="100" value="${S.cond.humidity}"></label>
+  <label>SEA-LEVEL PRESSURE inHg<input id="tdPress" type="number" min="28.5" max="31" step="0.01" value="${S.cond.pressureInHg}"></label>
+  <label>HOME ELEV FT<input id="tdHomeElev" type="number" min="-500" max="10000" step="10" value="${S.cond.homeElevFt}"></label>
+  <label>HOME TEMP °F<input id="tdHomeTemp" type="number" min="25" max="115" value="${S.cond.homeTempF}"></label>
+  <label>HOME RH %<input id="tdHomeHum" type="number" min="0" max="100" value="${S.cond.homeHumidity}"></label>
  </div>
- <div class="small" style="margin-top:8px">Sample late-Feb Scottsdale: ~${td.sampleTemp}°F this hole (8–9am tee, warming), 5 mph NW, 30% humidity — edit above, club carries update too.
- Math: wind = center × headwind-part × 0.75%/mph · elevation = Δft ÷ 3 (lidar) · slope = last-35y rise ÷ 5, capped ±6 · temp = center × (70−°F) × 0.15%/°F · humidity = center × (35−%) × 0.012%/pt.
+ <div class="small" style="margin-top:8px">Stock carries = home baseline (Jax sea level, ${S.cond.homeTempF}°F/${S.cond.homeHumidity}% RH unless edited). Sample late-Feb Scottsdale: ~${td.sampleTemp}°F this hole (8–9am tee, warming), 5 mph NW, 30% humidity, 29.92" — edit above, club carries update too.
+ Math: moist-air density from absolute lidar elevation + temp + humidity + station pressure (from sea-level pressure); carry factor = (ρ<sub>home</sub>/ρ<sub>here</sub>)<sup>k</sup>, k≈0.36 driver → 0.54 mid-iron → 0.42 LW (≈1.1%/1,000ft driver, ≈1.5%/1,000ft irons). Temp/humidity are inside density — not added again. Wind = −0.85%/mph head, +0.45%/mph tail, scaled by density · elevation = Δft ÷ 3 · slope = last-35y rise ÷ 5, capped ±6. Crosswind drift + reduced curve/apex in thin air apply to landing spot.
  <button id="tdReset" style="background:none;border:0;color:#ffb14e;font-weight:800;font-size:13px;padding:4px">Reset sample</button></div>`;
  const upd=()=>{S.cond.temp=Math.max(25,Math.min(115,+$('tdTemp').value||td.temp));
   S.cond.windMph=Math.max(0,Math.min(40,+$('tdWind').value||0));
   S.cond.windFrom=+$('tdDir').value;
-  S.cond.humidity=Math.max(0,Math.min(100,+$('tdHum').value||0));render()};
- ['tdTemp','tdWind','tdDir','tdHum'].forEach(id=>$(id).onchange=upd);
- $('tdReset').onclick=()=>{S.cond={temp:null,windMph:5,windFrom:315,humidity:30};render()}}
-
+  S.cond.humidity=Math.max(0,Math.min(100,+$('tdHum').value||0));
+  S.cond.pressureInHg=Math.max(28.5,Math.min(31,+$('tdPress').value||29.92));
+  S.cond.homeElevFt=Math.max(-500,Math.min(10000,+$('tdHomeElev').value||0));
+  S.cond.homeTempF=Math.max(25,Math.min(115,+$('tdHomeTemp').value||70));
+  S.cond.homeHumidity=Math.max(0,Math.min(100,+$('tdHomeHum').value||0));render()};
+ ['tdTemp','tdWind','tdDir','tdHum','tdPress','tdHomeElev','tdHomeTemp','tdHomeHum'].forEach(id=>$(id).onchange=upd);
+ $('tdReset').onclick=()=>{S.cond={temp:null,windMph:5,windFrom:315,humidity:30,pressureInHg:29.92,homeElevFt:0,homeTempF:70,homeHumidity:35};render()}}
 // ---- three setup
 function initThree(){scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc7e8);scene.fog=new THREE.Fog(0xcfe0ea,1400,4200);
  camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,1,8000);
@@ -721,7 +779,7 @@ function renderTop(){$('courses').innerHTML=Object.entries(COURSES).map(([k,c])=
  const pts=holePts(),teeP=effPoint(0).pos,dElev=elevDeltaFt(teeP,pts[pts.length-1]);
  const gpM=greenPoly(),ctrM=gpM?Math.round(distYd(teeP,gpM.center)):h[2];
  const flags=(h[2]-ctrM>15?' · dogleg: F/C/B straight-line':'')+(rawTeeOffsetM()<-20*YD?' · ⚠ tee approx, card>mapped line':'');
- $('holeMeta').textContent=`Par ${h[0]} · HDCP ${h[1]} · ${h[2]}y plays ${playsLikeYd(h[2],dElev)}y · ${dElev>=0?'+':''}${dElev}ft · ~${tempAt()}°F${flags}`;
+ $('holeMeta').textContent=`Par ${h[0]} · HDCP ${h[1]} · ${h[2]}y plays ${playsLikeYd(h[2],dElev)}y · ${dElev>=0?'+':''}${dElev}ft · ~${tempAt()}°F · DA ${flightAir().densityAltFt.toLocaleString()}ft${flags}`;
  $('strip').innerHTML=`<span class="par">PAR ${h[0]}</span>`+Array.from({length:18},(_,i)=>`<button class="${i+1===S.hole?'on':''}" data-hole="${i+1}">${i+1}</button>`).join('');
  document.querySelectorAll('[data-hole]').forEach(b=>b.onclick=()=>{S.hole=+b.dataset.hole;S.shots=[];S.tap=null;suggestClub();render();frameHole();
   b.scrollIntoView({inline:'center',block:'nearest'})});
@@ -739,7 +797,7 @@ function renderDrawer(){$('tabs').innerHTML=TABS.map(t=>`<button class="${t===S.
  const h=hole(),c=COURSES[S.course],b=bag(),cl=b[S.club],calc=shotCalc(cl),used=S.shots.reduce((a,s)=>a+s.carry,0),rem=Math.max(0,h[2]-used),risk=hazardRisk(calc,used);
  let html='';
  if(S.tab==='Plan'){html=`<div class="card"><label>Club — ${PLAYERS.find(p=>p[0]===S.player)[1]}</label>
-  <div class="chips">${b.map((x,i)=>`<button class="${i===S.club?'on':''}" data-club="${i}">${x[0]}<br><small>${x[1]}y</small></button>`).join('')}</div>
+  <div class="chips">${b.map((x,i)=>`<button class="${i===S.club?'on':''}" data-club="${i}">${x[0]}<br><small>${playsLike(x[1],x[0])}y</small></button>`).join('')}</div>
   <label>Shot type</label><div class="chips">${Object.entries(SHOT_TYPES).map(([k,v])=>`<button class="${k===S.shotType?'on':''}" data-shot="${k}">${v.label}</button>`).join('')}</div>
   <label>Aim <span id="aimVal">${S.aim===0?'center':S.aim<0?Math.abs(S.aim)+'y left':S.aim+'y right'}</span></label>
   <input type="range" id="aim" min="-40" max="40" value="${S.aim}">
@@ -755,7 +813,7 @@ function renderDrawer(){$('tabs').innerHTML=TABS.map(t=>`<button class="${t===S.
   html=`<div class="card"><b>${c.full} #${S.hole}${h[3]?' — '+h[3]:''}</b><div class="small">Par ${h[0]} · HDCP ${h[1]} · ${h[2]}y · ${c.tee}<br>${c.day} · ${S.hole<=9?c.formats[0]:c.formats[1]} · sample ~${tempAt()}°F<br>Strategy: ${h[4]||'—'}</div>
   <div style="margin-top:8px"><b>⚠ Trouble</b>${S.course==='mcdowell'?' <span class="small">(sourced only; bunker outlines from OSM, sparse here)</span>':''}
   ${hz.length?hz.map(z=>`<div class="hz" style="border-color:${HAZ_STYLE[z[0]][1]}"><b>${HAZ_STYLE[z[0]][0]}${z[1]<0?' · left':z[1]>0?' · right':' · across'}</b> — ${z[4]}<br><span style="color:#ffdf6b;font-weight:700">${z[3]-used<=0?'behind you ✓':z[2]-used>0?`reach ${z[2]-used}y · clear ${z[3]-used}y from here`:`in window — clear ${z[3]-used}y`}</span></div>`).join(''):'<div class="hz">No specific hazard sourced — desert margins bite. Verify on card.</div>'}</div></div>`}
- else if(S.tab==='Bag'){html=`<div class="card"><label>${PLAYERS.find(p=>p[0]===S.player)[1]} stock yardages ${S.player==='gibbs'?'(Joe)':'(estimate — edit & save)'}</label>
+ else if(S.tab==='Bag'){html=`<div class="card"><label>${PLAYERS.find(p=>p[0]===S.player)[1]} home stock yardages ${S.player==='gibbs'?'(Joe, Jax sea level)':'(estimate — edit & save)'} — planner adjusts for density altitude/wind</label>
   ${b.map((x,i)=>`<div class="bagrow"><span>${x[0]}</span><input type="number" data-bag="${i}" value="${x[1]}"><span style="flex:0">y</span></div>`).join('')}
   <button class="big" id="saveBag">Save bag for team</button></div>`}
  else if(S.tab==='Players'){html=`<div class="card"><label>Planning for</label><div class="chips">
@@ -816,7 +874,7 @@ window.__wcTest={state:()=>S,
    lonLat:window.__wcTest.lonLatOf(t.pos)}:null}},
  elevFtAt:(lon,lat)=>{const p=proj(lon,lat);return elevFt(p.x,p.z)},
  greenCenter:()=>{const gp=greenPoly();return gp?window.__wcTest.lonLatOf(gp.center):null},
- teePos:()=>window.__wcTest.lonLatOf(effPoint(0).pos),surfaceAtLonLat:(lon,lat)=>surfaceAt(proj(lon,lat)).name,landingSurface:()=>S._landSurf?S._landSurf.name:null,mode:()=>S.mode,setMode:m=>{S.mode=m;applyMode();return S.mode},trueDistance:()=>trueDistance(),cond:()=>S.cond};
+ teePos:()=>window.__wcTest.lonLatOf(effPoint(0).pos),surfaceAtLonLat:(lon,lat)=>surfaceAt(proj(lon,lat)).name,landingSurface:()=>S._landSurf?S._landSurf.name:null,mode:()=>S.mode,setMode:m=>{S.mode=m;applyMode();return S.mode},trueDistance:()=>trueDistance(),cond:()=>S.cond,flightAir:()=>flightAir(),carryFactor:(n,c)=>carryFactor(n,c),setCond:c=>{Object.assign(S.cond,c);render();return S.cond},shotCalc:(name,carry)=>shotCalc([name,carry,20,0],'stock',0)};
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;localStorage.setItem('wc-mode',S.mode);applyMode()});
 $('trueBtn').onclick=()=>{S.trueOpen=!S.trueOpen;renderTrue()};
 $('surfBtn').onclick=()=>{S.surfacesOn=!S.surfacesOn;if(surfaceMesh)surfaceMesh.visible=S.surfacesOn;render()};

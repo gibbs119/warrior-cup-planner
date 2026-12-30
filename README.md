@@ -9,11 +9,20 @@ imagery), **3D Clean** (stylized smooth desert, striped fairways, mesquite/
 saguaro vegetation, paths/bunkers/water from OSM surfaces), and **Heat**
 (lidar elevation ramp with 10 ft contours + surface outlines). Mode persists
 per device. **True Distance** panel breaks center yardage into wind
-(direction + head/tail part vs shot bearing), elevation (lidar Δft/3),
-humidity, green slope (last-35y rise), and temperature adjustments with
-editable conditions (sample late-Feb Scottsdale defaults: hole temp from
-8–9am tee curve, 5 mph NW, 30% humidity); the same conditions adjust club
-carries, and the panel shows its formulas. big front/center/back
+(direction + head/tail part vs shot bearing), air density, density
+altitude, elevation (lidar Δft/3), and green slope (last-35y rise).
+Stock carries are a home baseline (default Jacksonville sea level,
+70°F, 35% RH; home elevation/temp/RH editable). One moist-air density
+calculation — absolute lidar elevation at the ball + temperature +
+humidity + station pressure estimated from editable sea-level pressure —
+replaces separate temp/humidity terms so nothing is double-counted:
+carry factor = (ρ_home/ρ_here)^k, k≈0.36 driver → 0.54 mid-iron →
+0.42 LW (≈1.1%/1,000 ft driver, ≈1.5%/1,000 ft irons, in line with
+Titleist's 1.16%/1,000 ft rule and club-specific models). Wind
+(−0.85%/mph head, +0.45%/mph tail, density-scaled), crosswind drift,
+reduced curve/apex in thin air, and a touch more rollout also apply to
+club carries/landing spots. Sample late-Feb Scottsdale defaults: hole
+temp from 8–9am tee curve, 5 mph NW, 30% humidity, 29.92 inHg. big front/center/back
 yardage bar, hole strip, shot line with club chips, crisp surface overlay (fairway mowing stripes /
 rough / green+fringe / tee / bunker / water / cart paths, OSM polygons
 draped on terrain, legend + hazard/OB dashed lines, surface readout at
@@ -69,6 +78,7 @@ trees are low wide multi-blob canopies.
 - Hole/green/bunker geometry: © OpenStreetMap contributors (ODbL).
 - Yardages/ratings: secondary-source card tables Dec 27, 2026 — verify printed card/GHIN.
 - Temps: sample late-Feb Scottsdale normals for 8–9am tees, not a forecast.
+- Ball flight: density-altitude model added Dec 30, 2026 (see above); verify on the range — coefficients are estimates, not launch-monitor calibrated for Joe.
 
 Live: https://warrior-cup-planner-joseph-gibbs-projects.vercel.app/
 - 54-hole accuracy audit Dec 27, 2026 (AUDIT-54-HOLES.md): par/HDCP/card
